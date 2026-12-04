@@ -18,4 +18,10 @@ export const friends: Friend[] = [
     desc: '这里是耶克个人站，随便了，反正没人看。',
     avatar: 'https://brilliant-dango-1b8da7.netlify.app/assets/images/avatar.jpg',
   },
+  {
+    name: '江无没有月',
+    url: 'https://39miku.space/',
+    desc: '江无没有月的个人主页：统计、AI 应用、网页与文章。',
+    avatar: 'https://home.39miku.space/miku-mark.webp',
+  },
 ]
