@@ -8,6 +8,7 @@ import { projects as fallbackProjects } from '@/data/projects'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
 import { getLocalizedPath, getPostPath } from '@/i18n/path'
 import Layout from '@/layouts/Layout.astro'
+import { getChantGeometry } from '@/utils/chant'
 import { getPinnedPosts, getPosts } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 import { getPinnedRepos } from '@/utils/github'
@@ -82,9 +83,11 @@ function iconTransitionName(post: HomePost) {
           const slug = postSlug(post)
           const description = getPostDescription(post, 'list')
           const tag = post.data.tags[0]
+          const chantKey = post.data.hymmnos ?? slug
+          const { azimuth } = getChantGeometry(chantKey)
           return (
-            <a class="card" href={getPostPath(slug, currentLang)} transition:name={postTransitionName(post)} data-disable-theme-toggle-transition>
-              <ChantIcon name={post.data.hymmnos ?? slug} size={46} transitionName={iconTransitionName(post)} />
+            <a class="card" href={getPostPath(slug, currentLang)} transition:name={postTransitionName(post)} data-astrolabe-angle={azimuth} data-disable-theme-toggle-transition>
+              <ChantIcon name={chantKey} size={46} transitionName={iconTransitionName(post)} />
               <div>
                 {post.data.hymmnos && <span class="chant" aria-hidden="true">{post.data.hymmnos}</span>}
                 <h3>{post.data.title}</h3>
@@ -108,12 +111,14 @@ function iconTransitionName(post: HomePost) {
       <ul class="list">
         {recentPostRows.map((post) => {
           const slug = postSlug(post)
+          const chantKey = post.data.hymmnos ?? slug
+          const { azimuth } = getChantGeometry(chantKey)
           return (
             <li>
               {/* 已在精选中出现的文章不再挂同名 transition（行与图标都不挂），避免 view-transition-name 重复 */}
-              <a href={getPostPath(slug, currentLang)} transition:name={featuredIds.has(post.id) ? undefined : postTransitionName(post)} data-disable-theme-toggle-transition>
+              <a href={getPostPath(slug, currentLang)} transition:name={featuredIds.has(post.id) ? undefined : postTransitionName(post)} data-astrolabe-angle={azimuth} data-disable-theme-toggle-transition>
                 <time datetime={formatDate(post.data.published)}>{formatDate(post.data.published)}</time>
-                <ChantIcon name={post.data.hymmnos ?? slug} size={30} transitionName={featuredIds.has(post.id) ? undefined : iconTransitionName(post)} />
+                <ChantIcon name={chantKey} size={30} transitionName={featuredIds.has(post.id) ? undefined : iconTransitionName(post)} />
                 <div>
                   <h3>{post.data.title}</h3>
                   {post.data.hymmnos && <span class="chant" aria-hidden="true">{post.data.hymmnos}</span>}
