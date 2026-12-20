@@ -1,8 +1,4 @@
-/* ============================================================
-   Paper & Ink — design tokens, base elements, shared layout
-   ============================================================ */
-
-/* Maple Mono NF CN: self-hosted monospace for code, labels and seals */
+/* Maple Mono 仅保留拉丁与常用符号，中文注释交给系统字体。 */
 @font-face {
   font-family: "Maple Mono NF CN";
   src: url("/fonts/MapleMono-NF-CN-Regular.woff2") format("woff2");
@@ -18,11 +14,7 @@
   font-display: swap;
 }
 
-/* Hymmnos: Ar tonelico conlang script — decorative easter eggs only
-   (footer motto pool, 404 chant, post chant names, page chants under
-   .label headings, homepage hero epigraph; latin-only glyphs, one short
-   line per location, never enters body/heading stacks).
-   Exempt from SPEC §2 two-family rule, cf. SPEC §0 precedent. */
+/* 塔语仅用于短铭文，不进入标题和正文字体栈。 */
 @font-face {
   font-family: "Hymmnos";
   src: url("/fonts/Hymmnos.woff2") format("woff2");
@@ -36,16 +28,37 @@
   --serif: "Noto Serif SC Variable", "Songti SC", "STSong", serif;
   --latin: "Cormorant Garamond", "Noto Serif SC Variable", serif;
   --mono: "Maple Mono NF CN", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
-  /* 次要文字：各配色 ink-soft 的别名 */
+  --sans: system-ui, "Noto Sans CJK SC", "PingFang SC", sans-serif;
   --secondary: var(--ink-soft);
-  /* 全站圆角，仅用于卡片和控件 */
-  --radius: 4px;
-
-  /* 不随配色变化的全局令牌：印泥色、阴影、高亮透明度 */
-  --seal: #B23A26;
+  --accent: var(--optic);
+  --glyph: var(--line);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius: 0px;
+  --masthead-height: 64px;
   --hl-alpha: 22%;
-  --shadow-1: 0 1px 2px rgba(33, 29, 24, 0.05), 0 4px 14px rgba(33, 29, 24, 0.06);
-  --shadow-2: 0 2px 4px rgba(33, 29, 24, 0.07), 0 10px 28px rgba(33, 29, 24, 0.10);
+  --shadow-1: var(--specular);
+  --shadow-2: var(--specular), 0 14px 40px rgb(5 9 18 / 16%);
+  --code-bg: #E8F1FA;
+  --veil: rgb(15 25 46 / 28%);
+  --paper: #F3F8FD;
+  --paper-deep: #E5F0FA;
+  --paper-card: rgba(255, 255, 255, 0.78);
+  --paper-card-hover: rgba(255, 255, 255, 0.96);
+  --crystal-dense: rgba(248, 252, 255, 0.95);
+  --ink: #0F192E;
+  --ink-soft: #314262;
+  --ink-faint: #4D6082;
+  --line: #1E3FA8;
+  --line-strong: rgba(30, 63, 168, 0.44);
+  --hairline: rgba(30, 63, 168, 0.15);
+  --hairline-soft: rgba(30, 63, 168, 0.09);
+  --optic: #0B98A6;
+  --optic-soft: rgba(11, 152, 166, 0.09);
+  --optic-line: rgba(11, 152, 166, 0.40);
+  --seal: #B83A26;
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 1px 0 0 rgba(255, 255, 255, 0.78);
+  --sheen-sweep: linear-gradient(113.5deg, rgba(30, 63, 168, 0.05) 0%, rgba(11, 152, 166, 0.05) 48%, transparent 74%);
 
   /* 提示块语义色，与 uno.config.ts theme.colors 同步，不随配色替换 */
   --note: oklch(48.8% 0.243 264.376 / 0.8);
@@ -56,10 +69,27 @@
 }
 
 html.dark {
-  --seal: #C8553F;
   --hl-alpha: 26%;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 20px rgba(20, 16, 10, 0.55);
-  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 14px 36px rgba(20, 16, 10, 0.7);
+  --code-bg: #0B1324;
+  --veil: rgb(4 8 16 / 64%);
+  --paper: #050912;
+  --paper-deep: #091020;
+  --paper-card: rgba(9, 16, 31, 0.66);
+  --paper-card-hover: rgba(13, 23, 44, 0.84);
+  --crystal-dense: rgba(8, 13, 26, 0.92);
+  --ink: #EEF3FA;
+  --ink-soft: #B9C7DB;
+  --ink-faint: #93A4BF;
+  --line: #E2B268;
+  --line-strong: rgba(226, 178, 104, 0.62);
+  --hairline: rgba(226, 178, 104, 0.20);
+  --hairline-soft: rgba(226, 178, 104, 0.11);
+  --optic: #45EAF7;
+  --optic-soft: rgba(69, 234, 247, 0.11);
+  --optic-line: rgba(69, 234, 247, 0.44);
+  --seal: #D6533B;
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 1px 0 0 rgba(69, 234, 247, 0.07);
+  --sheen-sweep: linear-gradient(113.5deg, rgba(69, 234, 247, 0.08) 0%, rgba(226, 178, 104, 0.04) 48%, transparent 74%);
 
   /* 提示块暗色语义色，与 uno.config.ts presetTheme dark 同步 */
   --note: oklch(70.7% 0.165 254.624 / 0.8);
@@ -69,141 +99,13 @@ html.dark {
   --caution: oklch(70.4% 0.191 22.216 / 0.8);
 }
 
-/* 配色：铜 Brass（默认） */
-:root,
-:root[data-palette="brass"] {
-  --paper: #F2ECE0;
-  --paper-card: #F7F2E8;
-  --ink: #1F1C18;
-  --ink-soft: #4A4338;
-  --ink-faint: #6E6554;
-  --line: #B08D57;
-  --hairline: rgba(176,141,87,.32);
-  --accent: #7E602F;
-  --glyph: #5A4120;
-  --code-bg: #EDE5D4;
+html.is-booting, html.is-booting *,
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  transition: none !important;
 }
-html.dark,
-html.dark[data-palette="brass"] {
-  --paper: #0C1018;
-  --paper-card: #111724;
-  --ink: #E8E1D3;
-  --ink-soft: #C4BBAA;
-  --ink-faint: #8F8877;
-  --line: #B08D57;
-  --hairline: rgba(176,141,87,.30);
-  --accent: #D4B47E;
-  --glyph: #E6C893;
-  --code-bg: #0F1520;
-}
-
-/* 配色：银 Silver */
-:root[data-palette="silver"] {
-  --paper: #F2F4F7;
-  --paper-card: #F8F9FB;
-  --ink: #161D36;
-  --ink-soft: #39425E;
-  --ink-faint: #5D6680;
-  --line: #6F98A0;
-  --hairline: rgba(26,102,112,.24);
-  --accent: #1A6670;
-  --glyph: #17525B;
-  --code-bg: #E8ECF1;
-}
-html.dark[data-palette="silver"] {
-  --paper: #0F1420;
-  --paper-card: #141B29;
-  --ink: #DDE3EA;
-  --ink-soft: #B5BFCB;
-  --ink-faint: #8894A6;
-  --line: #5FA8AE;
-  --hairline: rgba(127,211,216,.22);
-  --accent: #7FD3D8;
-  --glyph: #9EDDE1;
-  --code-bg: #121926;
-}
-
-/* 配色：青 Verdigris */
-:root[data-palette="verdigris"] {
-  --paper: #EEF0E8;
-  --paper-card: #F5F6F0;
-  --ink: #1A211D;
-  --ink-soft: #3E4A43;
-  --ink-faint: #5B6760;
-  --line: #6E9A86;
-  --hairline: rgba(110,154,134,.30);
-  --accent: #2F6B57;
-  --glyph: #244F41;
-  --code-bg: #E3E8DE;
-}
-html.dark[data-palette="verdigris"] {
-  --paper: #0D1512;
-  --paper-card: #121C18;
-  --ink: #DDE6DF;
-  --ink-soft: #B7C4BB;
-  --ink-faint: #84948A;
-  --line: #6FA38C;
-  --hairline: rgba(111,163,140,.26);
-  --accent: #9CCBB4;
-  --glyph: #B5DCC7;
-  --code-bg: #101A16;
-}
-
-/* 配色：墨 Ink */
-:root[data-palette="ink"] {
-  --paper: #F4F3EF;
-  --paper-card: #FAF9F6;
-  --ink: #1B1B1A;
-  --ink-soft: #45443F;
-  --ink-faint: #696761;
-  --line: #8A877F;
-  --hairline: rgba(27,27,26,.16);
-  --accent: #1B1B1A;
-  --glyph: #2E2D2A;
-  --code-bg: #EAE8E2;
-}
-html.dark[data-palette="ink"] {
-  --paper: #111111;
-  --paper-card: #171716;
-  --ink: #E6E4DE;
-  --ink-soft: #BDBAB2;
-  --ink-faint: #8A877F;
-  --line: #7C7972;
-  --hairline: rgba(230,228,222,.14);
-  --accent: #F2F0EA;
-  --glyph: #D6D3CB;
-  --code-bg: #161615;
-}
-
-/* 配色：檀 Violet（Konami 隐藏） */
-:root[data-palette="violet"] {
-  --paper: #F4F0F5;
-  --paper-card: #FAF8FB;
-  --ink: #251E2C;
-  --ink-soft: #4C4354;
-  --ink-faint: #726C77;
-  --line: #9A7FB0;
-  --hairline: rgba(110,58,140,.22);
-  --accent: #6E3A8C;
-  --glyph: #4E2A66;
-  --code-bg: #EBE4EE;
-}
-html.dark[data-palette="violet"] {
-  --paper: #14101B;
-  --paper-card: #1A1522;
-  --ink: #E8E1EC;
-  --ink-soft: #C3B9CB;
-  --ink-faint: #8F8597;
-  --line: #9D80B8;
-  --hairline: rgba(201,155,219,.22);
-  --accent: #C99BDB;
-  --glyph: #D9B8E8;
-  --code-bg: #171320;
-}
-
-
-/* Base >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
+html.reduce-motion { scroll-behavior: auto; }
 html {
+  background: var(--paper);
   color-scheme: light;
   scrollbar-width: thin;
   scrollbar-color: var(--hairline) transparent;
@@ -218,11 +120,8 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  overflow-x: hidden;
-  /* 极淡的同心圆底纹，圆心在页面右上 */
-  background:
-    repeating-radial-gradient(circle at 78% -10%, transparent 0 46px, color-mix(in srgb, var(--line) 14%, transparent) 46px 47px) top / 100% 900px no-repeat,
-    var(--paper);
+  isolation: isolate;
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--serif);
   font-size: 17px;
@@ -230,30 +129,13 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition: background 0.3s ease, color 0.3s ease;
-}
-
-/* 暗色：在同心圆底纹之上叠两层稀疏星点，两种平铺尺寸错开，避免看出规律 */
-html.dark body {
-  --star: color-mix(in srgb, var(--line) 55%, transparent);
-  --star-dim: color-mix(in srgb, var(--ink) 22%, transparent);
-  background:
-    radial-gradient(1.2px 1.2px at 7% 13%, var(--star) 50%, transparent 55%) 0 0 / 530px 470px,
-    radial-gradient(1px 1px at 38% 71%, var(--star-dim) 50%, transparent 55%) 0 0 / 530px 470px,
-    radial-gradient(1.5px 1.5px at 81% 36%, var(--star) 50%, transparent 55%) 0 0 / 530px 470px,
-    radial-gradient(1px 1px at 63% 9%, var(--star-dim) 50%, transparent 55%) 0 0 / 530px 470px,
-    radial-gradient(1px 1px at 22% 52%, var(--star-dim) 50%, transparent 55%) 0 0 / 370px 310px,
-    radial-gradient(1.2px 1.2px at 91% 84%, var(--star) 50%, transparent 55%) 0 0 / 370px 310px,
-    repeating-radial-gradient(circle at 78% -10%, transparent 0 46px, color-mix(in srgb, var(--line) 14%, transparent) 46px 47px) top / 100% 900px no-repeat,
-    var(--paper);
 }
 
 ::selection {
-  background: var(--accent);
   color: var(--paper);
+  background: var(--line);
 }
 
-/* 键盘焦点：铜色细环，外偏 3px；outline 会跟随元素自身圆角（圆形按钮即为圆环） */
 :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
   outline: 1.5px solid var(--accent);
   outline-offset: 3px;
@@ -274,13 +156,13 @@ html.dark body {
 .wrap {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 0 40px;
+  padding: 0 36px;
 }
 @media (max-width: 760px) {
   .wrap {
-    padding: 0 18px;
+    padding: 0 20px;
   }
 }
 /* 短页面时把页脚推到视口底部 */
@@ -288,10 +170,34 @@ body > main {
   flex: 1;
 }
 
+html:has(.glass-dialog[open]),
+body:has(.glass-dialog[open]) {
+  overflow: hidden;
+}
+
+.glass-dialog {
+  width: min(var(--dialog-width, 620px), 100% - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--dialog-top));
+  --dialog-top: min(11dvh, 100px);
+  margin: var(--dialog-top) auto auto;
+  padding: 0;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--crystal-dense);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.glass-dialog::backdrop {
+  background: var(--veil);
+  backdrop-filter: blur(8px);
+}
+
 /* 子页面正文：与 PageHead 文字列左对齐 */
 .page-body {
   max-width: 760px;
-  margin-left: 190px;
+  margin-left: 160px;
 }
 @media (max-width: 760px) {
   .page-body {
@@ -315,22 +221,34 @@ body > main {
   gap: 14px;
   margin: 0 0 26px;
 }
+.rule h2 {
+  position: relative;
+  margin: 0;
+  font-size: 1.38rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.rule h2::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 14px);
+  width: 5px;
+  height: 5px;
+  background: var(--optic);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
 .rule::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, var(--line), transparent);
-}
-.rule h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, var(--line-strong), var(--hairline) 38%, transparent);
 }
 .rule .n {
-  font-family: var(--latin);
-  color: var(--accent);
-  font-size: 16px;
+  min-width: 1.8em;
+  font: 600 1rem var(--latin);
+  letter-spacing: 0.14em;
+  color: var(--line);
 }
 
 /* 同心圆图标描边不随缩放变粗 */
@@ -340,19 +258,20 @@ body > main {
   vector-effect: non-scaling-stroke;
 }
 
-/* 页头（文章页与子页面共用）：左侧 150px 同心圆图标，右侧文字 */
+/* 子页标题与下方 .page-body 共用左侧缩进。 */
 .ph {
   display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 40px;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 32px;
   align-items: center;
-  padding: 70px 0 44px;
+  padding: 54px 0 34px;
   border-bottom: 1px solid var(--hairline);
+  overflow-wrap: anywhere;
 }
 .ph-icon {
   position: relative;
-  width: 150px;
-  height: 150px;
+  width: 128px;
+  height: 128px;
 }
 /* 图标外圈虚线环 */
 .ph-icon::before {
@@ -369,7 +288,7 @@ body > main {
 }
 @media (max-width: 760px) {
   .ph {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     padding-top: 36px;
   }
@@ -382,9 +301,10 @@ body > main {
 /* 咏唱名（文章副标题）：塔语字形，纯装饰 */
 .chant {
   font-family: "Hymmnos", var(--serif);
-  font-size: 14px;
+  font-size: 1.04rem;
   color: var(--glyph);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
 }
 
 /* 行列表（首页、归档、标签页共用）：日期 / 图标 / 标题 / 标签 */
@@ -395,7 +315,8 @@ body > main {
 }
 .list li a {
   display: grid;
-  grid-template-columns: 110px 34px 1fr auto;
+  grid-template-columns: 110px 34px minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
   gap: 18px;
   align-items: center;
   padding: 15px 0;
@@ -430,7 +351,7 @@ body > main {
 }
 @media (max-width: 760px) {
   .list li a {
-    grid-template-columns: 28px 1fr;
+    grid-template-columns: 28px minmax(0, 1fr);
     gap: 12px;
   }
   .list time {

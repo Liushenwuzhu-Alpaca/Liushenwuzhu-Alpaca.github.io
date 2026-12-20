@@ -10,11 +10,11 @@ import { getCollection } from 'astro:content'
 import { themeConfig } from '@/config'
 import { getPostDescription } from '@/utils/description'
 
-// 分享卡片固定使用 brass 亮色配色，不随访客所选配色变化
-const INK: [number, number, number] = [31, 28, 24] // #1F1C18 标题
-const INK_SOFT: [number, number, number] = [74, 67, 56] // #4A4338 描述
-const PAPER: [number, number, number] = [242, 236, 224] // #F2ECE0 纸色
-const GLYPH = '#5A4120' // 塔语字形色
+// 静态分享图统一使用白昼配色。
+const INK: [number, number, number] = [15, 25, 46]
+const INK_SOFT: [number, number, number] = [49, 66, 98]
+const PAPER: [number, number, number] = [243, 248, 253]
+const GLYPH = '#1E3FA8'
 
 // 卡片版式：文字区左上留白 PAD；右侧 ASIDE 宽度让给星盘水印
 const PAD = 80

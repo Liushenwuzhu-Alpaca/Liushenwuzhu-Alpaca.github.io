@@ -1,7 +1,7 @@
 ---
 import type { Language } from '@/i18n/config'
 import LanguageSwitcherIcon from '@/assets/icons/language-switcher.svg'
-import { moreLocales, themePalettes } from '@/config'
+import { moreLocales } from '@/config'
 import { getNextGlobalLangPath, getNextSupportedLangPath } from '@/i18n/path'
 
 interface Props {
@@ -30,27 +30,9 @@ const nextUrl = supportedLangs.length > 0
   <svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">
     <circle r="6.5" fill="none" stroke="currentColor" />
     <path d="M0-6.5A6.5 6.5 0 0 1 0 6.5Z" fill="currentColor" />
-    <circle r="1.2" fill="currentColor" />
+    <circle r="1.2" fill="var(--optic)" />
   </svg>
 </button>
-
-<!-- 配色切换：summary 为锚的下拉面板，色块按钮按 themePalettes 构建时生成 -->
-<details class="palette-menu">
-  <summary class="tool-btn" aria-label="切换配色">
-    <svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">
-      <circle cx="0" cy="-2.6" r="3.6" fill="none" stroke="currentColor" />
-      <circle cx="-2.6" cy="1.9" r="3.6" fill="none" stroke="currentColor" />
-      <circle cx="2.6" cy="1.9" r="3.6" fill="none" stroke="currentColor" />
-    </svg>
-  </summary>
-  <div id="palette-segments" class="palette-panel" role="group" aria-label="切换配色">
-    {themePalettes.map(p => (
-      <button class="palette-segment" type="button" data-palette-id={p.id}>
-        <span class="swatch" style={`--sw:${p.swatch}`}></span>{p.label}
-      </button>
-    ))}
-  </div>
-</details>
 
 <!-- Language Switcher -->
 {showLanguageSwitcher && (
@@ -69,309 +51,68 @@ const nextUrl = supportedLangs.length > 0
   </a>
 )}
 
-<!-- Theme Toggle Script >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
 <script>
-import { secretPalettes, themePalettes } from '@/config'
+import { themeColors } from '@/config'
 
-// Whether the user has unlocked secret palettes via Konami code
-function isSecretUnlocked() {
-  return localStorage.getItem('palette-secret') === '1'
+const root = document.documentElement
+
+function syncControls() {
+  const dark = root.classList.contains('dark')
+  document.getElementById('theme-toggle-button')?.setAttribute('aria-pressed', String(dark))
+  for (const plate of document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+    plate.setAttribute('aria-pressed', String(plate.dataset.themeChoice === (dark ? 'dark' : 'light')))
+  }
 }
 
-// Combined palette list: secret palettes only available after unlock
-function getCyclePalettes() {
-  return isSecretUnlocked() ? [...themePalettes, ...secretPalettes] : themePalettes
-}
-
-// Resolve the active palette, falling back to the first configured one
-function currentPalette() {
-  const saved = document.documentElement.dataset.palette || localStorage.getItem('palette')
-  const all = getCyclePalettes()
-  return all.find(p => p.id === saved) ?? all[0]
-}
-
-// Sync meta theme-color with the current palette and mode
-function updateMetaThemeColor() {
-  const metaThemeColor = document.head.querySelector('meta[name="theme-color"]')
-  const palette = currentPalette()
-  const isDark = document.documentElement.classList.contains('dark')
-  metaThemeColor?.setAttribute('content', isDark ? palette.dark : palette.light)
-}
-
-function syncPaletteSegments() {
-  const current = currentPalette().id
-  document.querySelectorAll<HTMLButtonElement>('[data-palette-id]').forEach((button) => {
-    const active = button.dataset.paletteId === current
-    button.classList.toggle('is-active', active)
-    button.setAttribute('aria-pressed', String(active))
-  })
-}
-
-function renderSecretPalette() {
-  const segments = document.getElementById('palette-segments')
-  const palette = secretPalettes[0]
-  if (!segments || !isSecretUnlocked() || segments.querySelector(`[data-palette-id="${palette.id}"]`)) {
+function selectTheme(dark: boolean) {
+  const mode = dark ? 'dark' : 'light'
+  function apply() {
+    root.classList.toggle('dark', dark)
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = themeColors[mode]
+    localStorage.setItem('theme', mode)
+    syncControls()
+    document.dispatchEvent(new Event('theme-changed'))
+  }
+  if (!document.startViewTransition || root.classList.contains('reduce-motion')) {
+    apply()
     return
   }
-
-  const button = document.createElement('button')
-  button.type = 'button'
-  button.className = 'palette-segment'
-  button.dataset.paletteId = palette.id
-  // 与构建时生成的按钮保持同一结构：色块 + 名称
-  const swatch = document.createElement('span')
-  swatch.className = 'swatch'
-  swatch.style.setProperty('--sw', palette.swatch)
-  button.append(swatch, palette.label)
-  segments.append(button)
+  root.setAttribute('data-theme-changing', '')
+  const transition = document.startViewTransition(apply)
+  transition.finished.then(() => root.removeAttribute('data-theme-changing'))
 }
 
-function setPalette(id: string) {
-  const palette = getCyclePalettes().find(item => item.id === id)
-  if (!palette) {
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element && event.target.closest<HTMLElement>('#theme-toggle-button, [data-theme-choice]')
+  if (!button)
     return
-  }
-
-  document.documentElement.dataset.palette = palette.id
-  localStorage.setItem('palette', palette.id)
-  updateMetaThemeColor()
-  syncPaletteSegments()
-}
-
-// Apply theme changes
-function applyTheme(isDark: boolean) {
-  document.documentElement.classList.toggle('dark', isDark)
-  updateMetaThemeColor()
-
-  localStorage.setItem('theme', isDark ? 'dark' : 'light')
-  document.dispatchEvent(new Event('theme-changed'))
-
-  const themeButton = document.getElementById('theme-toggle-button')
-  themeButton?.setAttribute('aria-pressed', String(isDark))
-}
-
-// Toggle theme mode
-function toggleTheme() {
-  const isDark = !document.documentElement.classList.contains('dark')
-  applyTheme(isDark)
-}
-
-// Run an update through the View Transitions API when motion is allowed
-function runWithViewTransition(update: () => void) {
-  // If reduceMotion is enabled, update theme directly
-  if (document.documentElement.classList.contains('reduce-motion')) {
-    update()
-    return
-  }
-
-  // Add temporary markers before view transition
-  document.documentElement.style.setProperty('view-transition-name', 'theme-toggle-transition')
-  document.documentElement.setAttribute('data-theme-changing', '')
-
-  // Use View Transitions API for theme toggle
-  const transition = document.startViewTransition(update)
-
-  // Remove temporary markers after view transition
-  transition.finished.then(() => {
-    document.documentElement.style.removeProperty('view-transition-name')
-    document.documentElement.removeAttribute('data-theme-changing')
-  })
-}
-
-// Handle theme toggle click events
-function handleThemeToggle(e: MouseEvent) {
-  if (!(e.target instanceof Element)) {
-    return
-  }
-
-  if (e.target.closest('#theme-toggle-button')) {
-    runWithViewTransition(toggleTheme)
-    return
-  }
-
-  const paletteButton = e.target.closest<HTMLButtonElement>('[data-palette-id]')
-  if (paletteButton?.dataset.paletteId) {
-    // 选中配色后收起菜单
-    paletteButton.closest('details')?.removeAttribute('open')
-    runWithViewTransition(() => setPalette(paletteButton.dataset.paletteId!))
-  }
-}
-
-// 点击配色菜单以外的区域时收起所有已展开的菜单
-function closePaletteMenus(e: MouseEvent) {
-  const target = e.target instanceof Node ? e.target : null
-  document.querySelectorAll<HTMLDetailsElement>('.palette-menu[open]').forEach((menu) => {
-    if (!target || !menu.contains(target)) {
-      menu.removeAttribute('open')
-    }
-  })
-}
-
-// Listen to system theme changes in real time
-// Skipped once the user made an explicit choice.
-function handleSystemChange(event: MediaQueryListEvent) {
-  if (localStorage.getItem('theme')) {
-    return
-  }
-  const isDark = event.matches
-  applyTheme(isDark)
-}
-
-document.addEventListener('click', handleThemeToggle)
-document.addEventListener('click', closePaletteMenus)
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', handleSystemChange)
-
-// Konami code unlocks secret palettes (↑↑↓↓←→←→BA).
-// Once unlocked, secretPalettes are merged into the cycle sequence permanently.
-// Re-entering the code again is a no-op.
-;(function initKonami() {
-  const konami = [
-    'ArrowUp',
-    'ArrowUp',
-    'ArrowDown',
-    'ArrowDown',
-    'ArrowLeft',
-    'ArrowRight',
-    'ArrowLeft',
-    'ArrowRight',
-    'b',
-    'a',
-  ]
-  let index = 0
-  document.addEventListener('keydown', (e) => {
-    if (e.key === konami[index]) {
-      index++
-      if (index === konami.length) {
-        if (!isSecretUnlocked()) {
-          localStorage.setItem('palette-secret', '1')
-          runWithViewTransition(() => {
-            renderSecretPalette()
-            setPalette(secretPalettes[0].id)
-          })
-        }
-        index = 0
-      }
-    }
-    else {
-      index = 0
-    }
-  })
-})()
-
-// Synchronize controls after the initial render and every Astro page swap.
-function initThemeButton() {
-  const themeButton = document.getElementById('theme-toggle-button')
-  themeButton?.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')))
-
-  renderSecretPalette()
-  syncPaletteSegments()
-}
-
-initThemeButton()
-document.addEventListener('astro:page-load', initThemeButton)
+  const dark = root.classList.contains('dark')
+  const next = button.dataset.themeChoice ? button.dataset.themeChoice === 'dark' : !dark
+  if (next !== dark)
+    selectTheme(next)
+})
+document.addEventListener('astro:page-load', syncControls)
 </script>
 
-<!-- 全局样式：檀色块按钮由 JS 动态插入，拿不到 Astro 的 scoped 属性 -->
-<style is:global>
-  /* 圆形工具按钮：明暗切换、配色菜单锚点、语言切换共用 */
+<style>
   .tool-btn {
     display: grid;
-    flex: none;
     place-items: center;
     width: 34px;
     height: 34px;
-    margin: 0;
-    padding: 0;
-    color: var(--accent);
-    background: none;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    cursor: pointer;
-    transition: background-color 300ms ease-out;
-  }
-
-  .tool-btn:hover {
-    background: var(--hairline);
-  }
-
-  .palette-menu {
-    position: relative;
-    flex: none;
-  }
-
-  /* 去掉 summary 默认的展开标记（含 extension.css 里的三角） */
-  .palette-menu > summary.tool-btn {
-    list-style: none;
-  }
-
-  .palette-menu > summary.tool-btn::-webkit-details-marker {
-    display: none;
-  }
-
-  .palette-menu > summary.tool-btn::before {
-    display: none;
-    content: none;
-  }
-
-  .palette-menu[open] > summary.tool-btn {
-    background: var(--hairline);
-  }
-
-  /* 下拉面板：以 summary 为锚，右对齐展开在下方 */
-  .palette-panel {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    z-index: 10;
-    display: grid;
-    gap: 2px;
-    min-width: 104px;
-    padding: 6px;
+    color: var(--line);
     background: var(--paper-card);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
-    box-shadow: var(--shadow-2);
+    transition: color 180ms, border-color 180ms;
   }
-
-  .palette-segment {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    width: 100%;
-    min-height: 36px;
-    padding: 6px 12px 6px 8px;
-    color: var(--ink-soft);
-    font-family: var(--serif);
-    font-size: 14px;
-    line-height: 1.2;
-    text-align: left;
-    white-space: nowrap;
-    background: none;
-    border: 0;
-    border-radius: 3px;
-    cursor: pointer;
-    transition: color 300ms ease-out, background-color 300ms ease-out;
+  .tool-btn:hover {
+    color: var(--optic);
+    border-color: currentColor;
   }
-
-  .palette-segment:hover {
-    color: var(--ink);
-    background: var(--hairline);
+  .tool-btn svg {
+    transition: transform 360ms var(--ease-snap);
   }
-
-  .palette-segment.is-active {
-    color: var(--ink);
-  }
-
-  /* 圆形色块；当前项外圈再套一道 line 色圆环 */
-  .palette-segment .swatch {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    background: var(--sw);
-    border-radius: 50%;
-  }
-
-  .palette-segment.is-active .swatch {
-    box-shadow: 0 0 0 2px var(--paper-card), 0 0 0 3px var(--line);
+  :global(html:not(.dark)) #theme-toggle-button svg {
+    transform: rotate(180deg);
   }
 </style>

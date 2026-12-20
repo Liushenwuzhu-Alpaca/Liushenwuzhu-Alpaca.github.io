@@ -3,105 +3,105 @@
  * https://github.com/primer/primitives/blob/main/LICENSE
  */
 
+/* Giscus 在独立 iframe 内加载主题，不能继承父页的自定义属性。 */
 main {
-  /* 自定义配色：brass 铜（亮）。iframe 读不到父页变量，只能写死 */
-  --secondary-color: #4A4338;
-  --secondary-color-25: rgba(176, 141, 87, 0.32);
-  --secondary-color-5: rgba(31, 28, 24, 0.05);
-  --background-color: #F7F2E8;
-  --paper-input: #F7F2E8;
-  --paper-input-border: rgba(176, 141, 87, 0.32);
-  --brass: #7E602F;
-  --brass-hover: #654C24;
-  --brass-disabled: #B9A57F;
-  --radius: 4px;
+  color-scheme: light;
+  --paper: #F3F8FD;
+  --paper-deep: #E5F0FA;
+  --code-bg: #E8F1FA;
+  --line: #1E3FA8;
+  --line-strong: rgba(30, 63, 168, 0.44);
+  --hairline: rgba(30, 63, 168, 0.15);
+  --optic: #0B98A6;
+  --optic-soft: rgba(11, 152, 166, 0.09);
+  --optic-line: rgba(11, 152, 166, 0.40);
 
-  --color-fg-default: #1F1C18;
-  --color-canvas-default: transparent;
-  --color-canvas-overlay: var(--background-color);
-  --color-canvas-inset: transparent;
-  --color-canvas-subtle: transparent;
-  --color-accent-fg: var(--brass);
-  --color-accent-emphasis: var(--brass);
-
-  /* Official Theme Colors */
-  --color-prettylights-syntax-comment: #6e7781;
-  --color-prettylights-syntax-constant: #0550ae;
-  --color-prettylights-syntax-entity: #8250df;
-  --color-prettylights-syntax-storage-modifier-import: #24292f;
-  --color-prettylights-syntax-entity-tag: #116329;
-  --color-prettylights-syntax-keyword: #cf222e;
-  --color-prettylights-syntax-string: #0a3069;
-  --color-prettylights-syntax-variable: #953800;
-  --color-prettylights-syntax-brackethighlighter-unmatched: #82071e;
-  --color-prettylights-syntax-invalid-illegal-text: #f6f8fa;
-  --color-prettylights-syntax-invalid-illegal-bg: #82071e;
-  --color-prettylights-syntax-carriage-return-text: #f6f8fa;
-  --color-prettylights-syntax-carriage-return-bg: #cf222e;
-  --color-prettylights-syntax-string-regexp: #116329;
-  --color-prettylights-syntax-markup-list: #3b2300;
-  --color-prettylights-syntax-markup-heading: #0550ae;
-  --color-prettylights-syntax-markup-italic: #24292f;
-  --color-prettylights-syntax-markup-bold: #24292f;
-  --color-prettylights-syntax-markup-deleted-text: #82071e;
-  --color-prettylights-syntax-markup-deleted-bg: #ffebe9;
-  --color-prettylights-syntax-markup-inserted-text: #116329;
-  --color-prettylights-syntax-markup-inserted-bg: #dafbe1;
-  --color-prettylights-syntax-markup-changed-text: #953800;
-  --color-prettylights-syntax-markup-changed-bg: #ffd8b5;
-  --color-prettylights-syntax-markup-ignored-text: #eaeef2;
-  --color-prettylights-syntax-markup-ignored-bg: #0550ae;
-  --color-prettylights-syntax-meta-diff-range: #8250df;
-  --color-prettylights-syntax-brackethighlighter-angle: #57606a;
-  --color-prettylights-syntax-sublimelinter-gutter-mark: #8c959f;
-  --color-prettylights-syntax-constant-other-reference-link: #0a3069;
-  --color-btn-text: #1F1C18;
-  --color-btn-bg: #F2ECE0;
-  --color-btn-border: rgba(176, 141, 87, 0.32);
-  --color-btn-shadow: 0 1px 0 rgba(31, 28, 24, 0.04);
-  --color-btn-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  --color-btn-hover-bg: #EDE5D4;
-  --color-btn-hover-border: rgba(176, 141, 87, 0.45);
-  --color-btn-active-bg: #E7DEC9;
-  --color-btn-active-border: rgba(176, 141, 87, 0.45);
-  --color-btn-selected-bg: #EDE5D4;
-  --color-btn-primary-text: #F7F2E8;
-  --color-btn-primary-bg: var(--brass);
-  --color-btn-primary-border: rgba(176, 141, 87, 0.32);
-  --color-btn-primary-shadow: 0 1px 0 rgba(31, 28, 24, 0.1);
-  --color-btn-primary-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --color-btn-primary-hover-bg: var(--brass-hover);
-  --color-btn-primary-hover-border: rgba(176, 141, 87, 0.32);
-  --color-btn-primary-selected-bg: var(--brass-hover);
-  --color-btn-primary-selected-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.12);
-  --color-btn-primary-disabled-text: rgba(255, 255, 255, 0.8);
-  --color-btn-primary-disabled-bg: var(--brass-disabled);
-  --color-btn-primary-disabled-border: rgba(176, 141, 87, 0.32);
-  --color-action-list-item-default-hover-bg: rgba(31, 28, 24, 0.06);
-  --color-segmented-control-bg: #F2ECE0;
-  --color-segmented-control-button-bg: #F7F2E8;
-  --color-segmented-control-button-selected-border: rgba(176, 141, 87, 0.55);
-  --color-fg-muted: #4A4338;
-  --color-fg-subtle: #6E6554;
-  --color-border-default: rgba(176, 141, 87, 0.32);
-  --color-border-muted: rgba(176, 141, 87, 0.2);
-  --color-neutral-muted: rgba(31, 28, 24, 0.08);
-  --color-accent-muted: rgba(126, 96, 47, 0.35);
-  --color-accent-subtle: rgba(126, 96, 47, 0.1);
-  --color-success-fg: #2F6B57;
-  --color-attention-fg: #9a6700;
+  --color-fg-default: #0F192E;
+  --color-fg-muted: #314262;
+  --color-fg-subtle: #4D6082;
+  --color-canvas-default: var(--paper);
+  --color-canvas-overlay: var(--paper);
+  --color-canvas-inset: var(--paper-deep);
+  --color-canvas-subtle: var(--code-bg);
+  --color-border-default: var(--hairline);
+  --color-border-muted: rgba(30, 63, 168, 0.09);
+  --color-neutral-muted: var(--code-bg);
+  --color-accent-fg: var(--line);
+  --color-accent-emphasis: var(--optic);
+  --color-accent-muted: var(--optic-line);
+  --color-accent-subtle: var(--optic-soft);
+  --color-success-fg: #195E43;
+  --color-attention-fg: #795100;
   --color-attention-muted: rgb(212 167 44 / 40%);
-  --color-attention-subtle: #fff8c5;
-  --color-danger-fg: var(--brass);
-  --color-danger-muted: rgba(126, 96, 47, 0.35);
-  --color-danger-subtle: rgba(126, 96, 47, 0.1);
-  --color-primer-shadow-inset: inset 0 1px 0 rgba(31, 28, 24, 0.06);
-  --color-scale-gray-1: #F2ECE0;
-  --color-scale-blue-1: rgba(126, 96, 47, 0.12);
+  --color-attention-subtle: #FFF8C5;
+  --color-danger-fg: #9D312B;
+  --color-danger-muted: color-mix(in srgb, var(--color-danger-fg) 40%, transparent);
+  --color-danger-subtle: color-mix(in srgb, var(--color-danger-fg) 10%, transparent);
+  --color-primer-shadow-inset: 0 0 transparent;
 
-  /*! Extensions from @primer/css/alerts/flash.scss */
+  /* 按钮、排序和表情回应 */
+  --color-btn-text: var(--color-fg-default);
+  --color-btn-bg: var(--paper);
+  --color-btn-border: var(--line-strong);
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: var(--optic-soft);
+  --color-btn-hover-border: var(--optic);
+  --color-btn-active-bg: var(--paper-deep);
+  --color-btn-active-border: var(--line);
+  --color-btn-selected-bg: var(--optic-soft);
+  --color-btn-primary-text: var(--paper);
+  --color-btn-primary-bg: var(--line);
+  --color-btn-primary-border: var(--line);
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: color-mix(in srgb, var(--line) 65%, var(--optic));
+  --color-btn-primary-hover-border: var(--color-btn-primary-hover-bg);
+  --color-btn-primary-selected-bg: var(--color-btn-primary-hover-bg);
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: var(--color-fg-subtle);
+  --color-btn-primary-disabled-bg: var(--paper-deep);
+  --color-btn-primary-disabled-border: var(--hairline);
+  --color-action-list-item-default-hover-bg: var(--optic-soft);
+  --color-segmented-control-bg: var(--paper);
+  --color-segmented-control-button-bg: var(--optic-soft);
+  --color-segmented-control-button-selected-border: var(--line-strong);
+  --color-scale-gray-1: var(--paper-deep);
+  --color-scale-blue-1: var(--optic-soft);
   --color-social-reaction-bg-hover: var(--color-scale-gray-1);
   --color-social-reaction-bg-reacted-hover: var(--color-scale-blue-1);
+
+  /* GitHub 评论中的代码与差异标记 */
+  --color-prettylights-syntax-comment: var(--color-fg-subtle);
+  --color-prettylights-syntax-constant: #8C382E;
+  --color-prettylights-syntax-entity: #633A87;
+  --color-prettylights-syntax-storage-modifier-import: var(--color-fg-default);
+  --color-prettylights-syntax-entity-tag: var(--color-success-fg);
+  --color-prettylights-syntax-keyword: var(--line);
+  --color-prettylights-syntax-string: color-mix(in oklab, var(--optic) 55%, var(--color-fg-default));
+  --color-prettylights-syntax-variable: var(--color-prettylights-syntax-constant);
+  --color-prettylights-syntax-brackethighlighter-unmatched: var(--color-danger-fg);
+  --color-prettylights-syntax-invalid-illegal-text: #F6F8FA;
+  --color-prettylights-syntax-invalid-illegal-bg: #82071E;
+  --color-prettylights-syntax-carriage-return-text: #F6F8FA;
+  --color-prettylights-syntax-carriage-return-bg: #B62324;
+  --color-prettylights-syntax-string-regexp: var(--color-success-fg);
+  --color-prettylights-syntax-markup-list: var(--line);
+  --color-prettylights-syntax-markup-heading: var(--line);
+  --color-prettylights-syntax-markup-italic: var(--color-fg-default);
+  --color-prettylights-syntax-markup-bold: var(--color-fg-default);
+  --color-prettylights-syntax-markup-deleted-text: var(--color-danger-fg);
+  --color-prettylights-syntax-markup-deleted-bg: var(--color-danger-subtle);
+  --color-prettylights-syntax-markup-inserted-text: var(--color-success-fg);
+  --color-prettylights-syntax-markup-inserted-bg: color-mix(in srgb, var(--color-success-fg) 12%, transparent);
+  --color-prettylights-syntax-markup-changed-text: var(--color-attention-fg);
+  --color-prettylights-syntax-markup-changed-bg: var(--color-attention-subtle);
+  --color-prettylights-syntax-markup-ignored-text: var(--paper);
+  --color-prettylights-syntax-markup-ignored-bg: var(--line);
+  --color-prettylights-syntax-meta-diff-range: var(--color-prettylights-syntax-entity);
+  --color-prettylights-syntax-brackethighlighter-angle: var(--color-fg-muted);
+  --color-prettylights-syntax-sublimelinter-gutter-mark: var(--color-fg-subtle);
+  --color-prettylights-syntax-constant-other-reference-link: var(--line);
 }
 
 main .pagination-loader-container {
@@ -112,150 +112,107 @@ main .gsc-loading-image {
   background-image: url("https://github.githubassets.com/images/mona-loading-dark.gif");
 }
 
-/* Smooth Font */
 body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* All Border Color */
-*:not(.BtnGroup-item) {
-  border-color: var(--secondary-color-25)!important;
-}
-
-/* Hide Giscus Copyright and Avatar Line */
 .gsc-tl-line,
 .gsc-left-header em {
   display: none;
 }
 
-/* Font Size and Color on Comments Count */
 h4.gsc-comments-count-separator,
 h4.gsc-replies-count {
-  color: var(--secondary-color);
+  color: var(--color-fg-muted);
   font-size: 0.875rem;
 }
 
-/* "Oldest" and "Newest" Buttons Style */
-.BtnGroup-item,
-.BtnGroup-item.BtnGroup-item--selected {
-  background-color: var(--background-color);
-}
-.BtnGroup-item.BtnGroup-item--selected {
-  border-color: var(--secondary-color-25)!important;
-}
-.BtnGroup-item:not(.BtnGroup-item--selected):hover {
-  border-color: var(--secondary-color-25)!important;
-}
-.BtnGroup-item button.btn:hover {
-  background-color: var(--background-color);
-}
-.BtnGroup-item--selected .btn {
-  font-weight: 500;
-}
-.BtnGroup-item .btn {
-  background-color: transparent;
-}
-
-/* Larger Padding Top on Author Comment Header */
 .gsc-comment-header {
   padding-top: 1rem;
 }
 
-/* Add Padding Bottom on Replies Box */
 .gsc-replies {
   padding-bottom: 0.5rem;
 }
 
-/* Hide Underline on Reply Time */
 .gsc-comment-author a:has(time),
 .gsc-reply-author a:has(time) {
   text-decoration: none;
   font-size: 0.75rem;
 }
 
-/* Hide Underline on Comments Count */
-.gsc-comments-count a {
-  text-decoration: none!important;
-}
-
-/* Social Reactions Icons */
-.gsc-social-reaction-summary-item.has-reacted {
-  background-color: var(--background-color);
-}
-.gsc-social-reaction-summary-item.has-reacted:hover {
-  background-color: var(--background-color)!important;
-  border-color: var(--color-accent-fg)!important;
-}
-.color-bg-info {
-  background-color: var(--background-color);
-}
-
-/* Medium Font Weight on Comment Box Tabs Selected Button  */
-.gsc-comment-box-tabs .color-text-primary {
-  font-weight: 500;
-}
-
-/* Thinner Bottom Line on Comment Box Preview Border */
-.gsc-comment-box-preview {
-  border-bottom-width: 1px;
-}
-
-/* Hide Underline on sign out button */
+.gsc-comments-count a,
 .link-secondary {
   text-decoration: none;
 }
 
-/* Scrollbar Style on Code Blocks */
-pre {
-  background-color: var(--secondary-color-5)!important;
-  scrollbar-width: thin!important;
-  scrollbar-color: var(--secondary-color-25) transparent!important;
+main .markdown-body a {
+  color: var(--line);
+  text-decoration: underline var(--optic-line) 1px;
+  text-underline-offset: 0.2em;
 }
 
-/* Paper radius + input surfaces */
-.btn,
-.btn-primary,
-.form-control,
-.form-select,
-textarea,
-input,
-.gsc-comment-box,
-.gsc-comment-box-textarea,
-.gsc-comment-box-textarea-wrapper,
-.gsc-reactions-popover,
-.gsc-social-reaction-summary-item,
-.BtnGroup-item,
-.gsc-reply-box,
-.gsc-upvote,
-img.avatar,
-.avatar,
-.AvatarStack-body .avatar,
-.gsc-comment .gsc-reply .avatar {
+main .markdown-body a:is(:hover, :focus-visible) {
+  color: var(--color-fg-default);
+  text-decoration-color: var(--optic);
+}
+
+main .markdown-body mark {
+  color: inherit;
+  background-color: color-mix(in srgb, var(--optic) 20%, transparent);
+}
+
+main pre {
+  background-color: var(--code-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+main :is(.btn, .form-control, .form-select, textarea, input, .gsc-comment-box,
+  .gsc-comment-box-textarea, .gsc-comment-box-textarea-wrapper, .gsc-reactions-popover,
+  .gsc-social-reaction-summary-item, .BtnGroup-item, .gsc-reply-box, .gsc-upvote) {
+  border-radius: 0 !important;
+}
+
+main .avatar {
   border-radius: 4px !important;
 }
 
-.form-control,
-.form-select,
-textarea,
-input,
-.gsc-comment-box-textarea,
-.gsc-comment-box-textarea-wrapper,
-.gsc-reply-box textarea {
-  background-color: var(--paper-input) !important;
-  border-color: var(--paper-input-border) !important;
+main :is(.form-control, .form-select, textarea, input, .gsc-comment-box-textarea-wrapper) {
+  color: var(--color-fg-default);
+  background-color: var(--paper-deep);
+  border-color: var(--line-strong);
 }
 
-.btn-primary,
-button.btn-primary,
-.btn.btn-primary {
-  background-color: var(--brass) !important;
-  border-color: var(--color-btn-primary-border) !important;
-  color: var(--color-btn-primary-text) !important;
+main :is(input, textarea)::placeholder {
+  color: var(--color-fg-subtle);
+  opacity: 1;
 }
 
-.btn-primary:hover,
-button.btn-primary:hover,
-.btn.btn-primary:hover {
-  background-color: var(--brass-hover) !important;
+main :is(input, textarea, button, a):focus-visible {
+  outline: 2px solid var(--optic);
+  outline-offset: 2px;
+}
+
+main .BtnGroup-item.BtnGroup-item--selected,
+main .gsc-social-reaction-summary-item.has-reacted,
+main .color-bg-info {
+  color: var(--line);
+  background-color: var(--optic-soft);
+  border-color: var(--line-strong);
+}
+
+main .BtnGroup-item .btn {
+  background-color: transparent;
+}
+
+main .BtnGroup-item--selected .btn,
+main .gsc-comment-box-tabs .color-text-primary {
+  font-weight: 500;
+  color: var(--line);
+}
+
+main .gsc-comment-box-preview {
+  border-bottom-width: 1px;
 }

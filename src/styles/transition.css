@@ -1,4 +1,6 @@
-/* Theme changes use a brief, non-directional transition. */
+html[data-theme-changing] {
+  view-transition-name: theme-toggle-transition;
+}
 ::view-transition-new(theme-toggle-transition) {
   animation: theme-fade 300ms ease-out;
 }

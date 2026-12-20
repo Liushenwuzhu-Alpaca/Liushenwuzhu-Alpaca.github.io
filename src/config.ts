@@ -1,5 +1,7 @@
 import type { ThemeConfig } from '@/types'
 
+export const themeColors = { light: '#F3F8FD', dark: '#050912' } as const
+
 export const themeConfig: ThemeConfig = {
   // SITE INFORMATION >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> START
   site: {
@@ -20,16 +22,16 @@ export const themeConfig: ThemeConfig = {
     // default theme mode
     mode: 'auto',
     light: {
-      primary: '#1B1E1C',
-      secondary: '#1B1E1C / 0.68',
-      background: '#F4F4EF',
-      highlight: '#3A5F52 / 0.22',
+      primary: '#0F192E',
+      secondary: '#314262',
+      background: themeColors.light,
+      highlight: '#0B98A6 / 0.22',
     },
     dark: {
-      primary: '#E5E4DB',
-      secondary: '#E5E4DB / 0.68',
-      background: '#1A1C1B',
-      highlight: '#82A898 / 0.26',
+      primary: '#EEF3FA',
+      secondary: '#B9C7DB',
+      background: themeColors.dark,
+      highlight: '#45EAF7 / 0.26',
     },
   },
   // COLOR SETTINGS >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> END
@@ -131,17 +133,3 @@ export const base = themeConfig.site.base === '/' ? '' : themeConfig.site.base.r
 export const defaultLocale = themeConfig.global.locale
 export const moreLocales = themeConfig.global.moreLocales
 export const allLocales = [defaultLocale, ...moreLocales]
-
-// 可切换配色：light/dark 为 <meta name="theme-color"> 用的纸色，swatch 为配色菜单色块。
-// 各配色的亮暗令牌定义在 src/styles/global.css。
-export const themePalettes = [
-  { id: 'brass', label: '铜', light: '#F2ECE0', dark: '#0C1018', swatch: '#B08D57' },
-  { id: 'silver', label: '银', light: '#F2F4F7', dark: '#0F1420', swatch: '#6F98A0' },
-  { id: 'verdigris', label: '青', light: '#EEF0E8', dark: '#0D1512', swatch: '#6E9A86' },
-  { id: 'ink', label: '墨', light: '#F4F3EF', dark: '#111111', swatch: '#8A877F' },
-] as const
-
-// 隐藏配色：Konami 码（↑↑↓↓←→←→BA）解锁。
-export const secretPalettes = [
-  { id: 'violet', label: '檀', light: '#F4F0F5', dark: '#14101B', swatch: '#9A7FB0' },
-] as const

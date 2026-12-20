@@ -4,46 +4,41 @@
  * Source: https://unpkg.com/heti/umd/heti.min.css
  */
 
-/* Global Styles */
+/* 栏宽由阅读页和子页各自的布局控制。 */
 .heti {
-  --at-apply: 'break-words leading-normal hyphens-auto cjk:tracking-wide';
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  font-family: var(--sans);
+  font-size: 1.03125rem;
+  line-height: 1.88;
+  color: var(--ink-soft);
 }
 
-/* Keep reading measure stable across prose pages. */
-.heti {
-  max-width: 66ch;
-  font-size: 1rem;
-  line-height: 1.9;
-}
-
-/* Headings */
+/* 标题 */
 .heti :where(h1, h2, h3, h4, h5, h6) {
-  --at-apply: 'mb-4 mt-1.5em scroll-mt-20 font-semibold';
+  --at-apply: 'mb-4 mt-1.5em font-semibold';
+  font-family: var(--serif);
+  color: var(--ink);
+  scroll-margin-top: 86px;
 }
 .heti :where(h1) {
-  --at-apply: 'text-7 c-primary';
+  --at-apply: 'text-7';
+}
+.heti :where(h1, h2, h3) {
+  line-height: 1.45;
+  letter-spacing: 0.032em;
+  text-wrap: pretty;
 }
 .heti :where(h2) {
-  --at-apply: 'c-primary';
-}
-/* 二级标题：左侧同心圆标记 */
-.heti h2 {
-  position: relative;
   margin: 2.2em 0 0.8em;
-  padding-left: 44px;
-  font-size: 26px;
-  font-weight: 600;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline-soft);
+  font-size: 1.36rem;
+  font-weight: 400;
 }
-.heti h2::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.665em;
-  width: 26px;
-  height: 26px;
-  margin-top: -13px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--line) 0 2.5px, transparent 3px 6px, var(--line) 6px 7px, transparent 7.5px 11px, var(--line) 11px 12px, transparent 12.5px);
+.heti > :where(h1, h2, h3):first-child {
+  margin-top: 0;
 }
 .heti :where(h3) {
   --at-apply: 'text-5';
@@ -57,30 +52,26 @@
 .heti :where(h6) {
   --at-apply: 'font-normal';
 }
-.heti :where(h1, h2, h3) {
-  --at-apply: 'text-balance leading-1.33em cjk:text-pretty cjk:tracking-wider';
-}
 .heti :where(h1 + h2, h2 + h3, h3 + h4, h4 + h5, h5 + h6) {
   --at-apply: 'mt-4';
 }
 
-/* Paragraphs */
-.heti :where(p:not(.no-heti):not(.no-heti *)) {
-  --at-apply: 'text-pretty';
-  margin: 0 0 1.3em;
-  text-align: justify;
+/* 段落与链接 */
+.heti :where(p:not(.no-heti, .no-heti *, #search *)) {
+  text-wrap: pretty;
+  margin: 0 0 1.28em;
 }
 
-/* Links: ink text with an accent hairline underline; full accent on hover. */
-.heti :where(a:not(.no-heti):not(.no-heti *)) {
-  --at-apply: 'font-semibold tracking-normal underline underline-0.075em underline-offset-0.1em cjk:break-all lg:underline-0.1em';
-  color: inherit;
-  text-decoration-color: var(--accent);
-  transition: color 0.3s ease-out, text-decoration-color 0.3s ease-out;
+/* 白昼的薄荷青仅作装饰线，不直接用作小字号前景。 */
+.heti :where(a:not(.no-heti, .no-heti *, #search *)) {
+  color: var(--line);
+  text-decoration: underline var(--optic-line) 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s var(--ease-out), text-decoration-color 0.2s var(--ease-out);
 }
-.heti :where(a:not(.no-heti):not(.no-heti *)):hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
+.heti :where(a:not(.no-heti, .no-heti *, #search *)):is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration-color: var(--optic);
 }
 
 /* Images */
@@ -123,16 +114,15 @@
   height: auto;
   margin: 0 auto;
 }
-/* 图注：kicker 风格（拉丁斜体、强调色、居中） */
+/* 图注 */
 .heti :where(figcaption) {
   /* 不让长图注撑宽图框 */
   contain: inline-size;
   margin-top: 10px;
-  font-family: var(--latin);
-  font-style: italic;
-  font-size: 15px;
+  font-family: var(--sans);
+  font-size: 0.875rem;
   line-height: 1.6;
-  color: var(--accent);
+  color: var(--ink-faint);
   text-align: center;
   text-wrap: balance;
   letter-spacing: 0.04em;
@@ -148,28 +138,25 @@ html.dark .heti :where(figure img:not([src*="avatar"])) {
   --at-apply: 'mb-4';
 }
 
-/* Code Blocks */
-/*
- * 代码高亮语义色：Shiki 主题 astrolabe（src/plugins/shiki-astrolabe.mjs）输出 color:var(--sh-*)，
- * 这里映射到配色令牌，换配色/明暗时一起变。比例经 WCAG 核算：10 种组合下注释对 --code-bg ≥ 5.5，
- * 叠加行高亮/diff 底色后仍 ≥ 4.5。
- */
+/* Shiki 输出 var(--sh-*)；注释与增删标记也要在叠加行底色后保持可读。 */
 .heti {
-  --sh-add: #286C48;
   --sh-fg: var(--ink);
   --sh-bg: var(--code-bg);
-  --sh-comment: color-mix(in oklab, var(--ink-faint) 75%, var(--ink));
-  --sh-keyword: var(--accent);
-  --sh-string: color-mix(in oklab, var(--glyph) 78%, var(--sh-add));
-  --sh-function: color-mix(in oklab, var(--ink) 60%, var(--accent));
-  --sh-constant: color-mix(in oklab, var(--seal) 60%, var(--accent));
+  --sh-comment: color-mix(in oklab, var(--ink-faint) 80%, var(--ink));
+  --sh-keyword: var(--line);
+  --sh-string: color-mix(in oklab, var(--optic) 55%, var(--ink));
+  --sh-function: color-mix(in oklab, var(--line) 65%, var(--seal));
+  --sh-constant: color-mix(in oklab, var(--seal) 64%, var(--ink));
   --sh-parameter: var(--ink-soft);
   --sh-punctuation: var(--ink-soft);
-  --sh-inserted: var(--sh-add);
-  --sh-deleted: color-mix(in oklab, var(--seal) 80%, var(--ink));
+  --sh-inserted: #195E43;
+  --sh-deleted: var(--sh-constant);
 }
 html.dark .heti {
-  --sh-add: #7CC49A;
+  --sh-keyword: var(--optic);
+  --sh-string: var(--line);
+  --sh-function: color-mix(in oklab, var(--optic) 32%, var(--ink));
+  --sh-inserted: #86D4AA;
 }
 .heti :where(pre) {
   position: relative;
@@ -197,7 +184,7 @@ html.dark .heti {
   font-size: 11px;
   line-height: 1.6;
   letter-spacing: 0.12em;
-  color: var(--accent);
+  color: var(--line);
 }
 .heti pre[data-language]::after {
   content: "";
@@ -255,14 +242,14 @@ html.dark .heti {
   left: 22px;
 }
 .heti pre[data-language] .line.highlighted {
-  background: color-mix(in oklab, var(--hairline) 60%, transparent);
+  background: var(--optic-soft);
   box-shadow: inset 2px 0 0 var(--line);
 }
 .heti pre[data-language] .line.diff.add {
-  background: color-mix(in oklab, var(--sh-add) 14%, transparent);
+  background: color-mix(in oklab, var(--sh-inserted) 12%, transparent);
 }
 .heti pre[data-language] .line.diff.remove {
-  background: color-mix(in oklab, var(--seal) 13%, transparent);
+  background: color-mix(in oklab, var(--sh-deleted) 12%, transparent);
 }
 /* 行首 +/- 用伪元素画在行号与代码之间，复制时不会带上 */
 .heti pre[data-language] .line.diff::after {
@@ -273,11 +260,11 @@ html.dark .heti {
 }
 .heti pre[data-language] .line.diff.add::after {
   content: "+";
-  color: var(--sh-add);
+  color: var(--sh-inserted);
 }
 .heti pre[data-language] .line.diff.remove::after {
   content: "-";
-  color: var(--seal);
+  color: var(--sh-deleted);
 }
 .heti .code-block-wrapper {
   --at-apply: 'relative';
@@ -293,11 +280,12 @@ html.dark .heti {
   --at-apply: 'mb-4';
 }
 
-/* Inline Code */
+/* 行内代码 */
 .heti :where(code) {
-  --at-apply: 'text-0.85em tracking-normal cjk:break-all';
+  --at-apply: 'text-0.85em tracking-normal';
+  hyphens: none;
   font-family: var(--mono);
-  background: color-mix(in oklab, var(--ink-soft) 12%, transparent);
+  background: var(--code-bg);
   padding: 0.14em 0.42em;
   border: none;
   border-radius: var(--radius);
@@ -307,13 +295,14 @@ html.dark .heti {
   --at-apply: 'relative pl-8';
 }
 .heti code span.line::before {
-  --at-apply: 'absolute left-0 w-4 c-secondary/40 leading-1.9em';
+  --at-apply: 'absolute left-0 w-4';
+  color: var(--sh-comment);
   content: counter(line);
   counter-increment: line;
   direction: rtl;
 }
 
-/* Blockquotes：上下铜线，左侧点阵半圆 */
+/* 引用：上下细线，左侧点阵半圆 */
 .heti :where(blockquote:not([class*="admonition-"])) {
   position: relative;
   margin: 1.6em 0;
@@ -321,8 +310,7 @@ html.dark .heti {
   font-size: 19px;
   line-height: 1.75;
   color: var(--ink);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid var(--line-strong);
 }
 .heti :where(blockquote:not([class*="admonition-"]))::before {
   content: "";
@@ -341,7 +329,6 @@ html.dark .heti {
 .heti blockquote[class*="admonition-"] {
   --at-apply: 'my-6 px-4 py-1.5 c-secondary';
   border-left: 2px solid var(--accent);
-  opacity: 0.85;
 }
 .heti blockquote blockquote {
   --at-apply: 'py-0';
@@ -422,7 +409,7 @@ html.dark .heti {
 .heti :where(ol) > li::marker {
   font-family: var(--latin);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--line);
 }
 .heti :is(h1, h2, h3, h4, h5, h6, ul, ol) + :is(ul, ol) {
   --at-apply: 'mt-4';
@@ -462,18 +449,17 @@ html.dark .heti :where(u) {
   --at-apply: 'uno-round-border border-secondary/40 c-secondary';
 }
 
-/* Highlighted Text */
-.heti :where(mark) {
-  --at-apply: 'bg-highlight py-0.65 text-inherit';
+/* 文本标记与脚注定位共用底色，保留链接本身的前景色。 */
+.heti :where(mark:not(#search *), sup:target, sup a:target) {
+  background-color: color-mix(in oklab, var(--optic) 20%, transparent);
+}
+.heti :where(mark:not(#search *)) {
+  --at-apply: 'py-0.65 text-inherit';
 }
 
 /* Footnotes */
 .heti :where(sub, sup) :where(a) {
   --at-apply: 'no-underline';
-}
-.heti :where(sup):target,
-.heti :where(sup) a:target {
-  --at-apply: 'bg-highlight';
 }
 .heti .data-footnote-backref {
   --at-apply: 'font-serif no-underline';
@@ -504,12 +490,12 @@ html.dark .heti :where(u) {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-22 -11 44 22'%3E%3Cg fill='none' stroke='%23000'%3E%3Ccircle r='9.5'/%3E%3Ccircle r='5.5' stroke-width='.8'/%3E%3C/g%3E%3Ccircle r='1.8'/%3E%3Ccircle cx='-17' r='1.2'/%3E%3Ccircle cx='17' r='1.2'/%3E%3C/svg%3E") center / 44px 22px no-repeat;
 }
 
-/* Bold：半高底色 */
+/* 加粗 */
 .heti :where(b, strong) {
   --at-apply: 'font-semibold';
 }
-.heti :where(strong) {
-  background: linear-gradient(transparent 70%, var(--hairline) 70%);
+.heti :where(b, strong):not(:where(a *, #search *)) {
+  color: var(--ink);
 }
 
 /* Italic */

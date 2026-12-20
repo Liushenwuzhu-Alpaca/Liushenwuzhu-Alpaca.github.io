@@ -29,6 +29,10 @@ const imageConfig = imageHostURL
 export default defineConfig({
   site,
   base,
+  // Giscus 在跨域 iframe 内请求自定义主题。仅预览静态产物时开放，不暴露开发服务器源码。
+  server: ({ command }) => command === 'preview'
+    ? { headers: { 'Access-Control-Allow-Origin': 'https://giscus.app' } }
+    : {},
   trailingSlash: 'always', // Not recommended to change
   prefetch: {
     prefetchAll: true,

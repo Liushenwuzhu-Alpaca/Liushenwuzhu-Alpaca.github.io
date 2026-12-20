@@ -1,7 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions'
 import katexCSS from 'katex/dist/katex.min.css?url'
-import { allLocales, base, defaultLocale, secretPalettes, themeConfig, themePalettes } from '@/config'
+import { allLocales, base, defaultLocale, themeColors, themeConfig } from '@/config'
 import { ui } from '@/i18n/ui'
 import { getPageInfo } from '@/utils/page'
 
@@ -26,7 +26,7 @@ const { google = '', bing = '', yandex = '', baidu = '' } = verification
 const { customGoogleAnalyticsJS = '', customUmamiAnalyticsJS = '' } = themeConfig.preload ?? {}
 
 // Site Metadata
-const metaTheme = defaultMode === 'dark' ? themePalettes[0].dark : themePalettes[0].light
+const metaTheme = defaultMode === 'dark' ? themeColors.dark : themeColors.light
 const siteTitle = i18nTitle ? currentUI.title : title
 const siteSubtitle = i18nTitle ? currentUI.subtitle : subtitle
 const siteDescription = i18nTitle ? currentUI.description : description
@@ -85,86 +85,26 @@ const pageImage = new URL(`${base}/og/${postSlug ?? '_site'}.png`, Astro.site ??
 <!-- Global View Transition -->
 <ClientRouter fallback="none" />
 
-<!-- Theme Toggle -->
-<script
-  is:inline
-  define:vars={{
-    defaultMode,
-    reduceMotion,
-    themePalettes,
-    secretPalettes,
-  }}
->
+<!-- 首次绘制前选定主题，软导航在换页前同步新文档。 -->
+<script is:inline define:vars={{ defaultMode, reduceMotion, themeColors }}>
 (function () {
-  // Check if current theme is dark
-  // Priority: localStorage theme > default theme > system preference
-  function isCurrentDark() {
-    const currentTheme = localStorage.getItem('theme')
-    if (currentTheme) {
-      return currentTheme === 'dark'
-    }
-
-    if (defaultMode !== 'auto') {
-      return defaultMode === 'dark'
-    }
-
-    // If defaultMode is auto, follow system preference
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-  }
-  // Secret palettes require the Konami unlock — same filter as Button.astro's
-  // getCyclePalettes(). Without it a saved `palette=violet` would leak the
-  // hidden theme to users who never unlocked it (SPEC §5).
-  function visiblePalettes() {
-    return localStorage.getItem('palette-secret') === '1'
-      ? [...themePalettes, ...secretPalettes]
-      : themePalettes
-  }
-
-  // Read the saved palette id, falling back to the first configured palette
-  function currentPaletteId() {
-    const saved = localStorage.getItem('palette')
-    const visible = visiblePalettes()
-    return visible.some(p => p.id === saved) ? saved : visible[0].id
-  }
-
-  // Initialize palette
-  function initPalette(doc = document) {
-    doc.documentElement.dataset.palette = currentPaletteId()
-  }
-
-  // Initialize theme
-  function initTheme(doc = document) {
-    const isDark = isCurrentDark()
+  const root = document.documentElement
+  const saved = localStorage.getItem('theme')
+  const mode = saved === 'light' || saved === 'dark' ? saved : defaultMode
+  const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  function sync(doc, isDark) {
     doc.documentElement.classList.toggle('dark', isDark)
-    initPalette(doc)
-
-    const metaThemeColor = doc.head.querySelector('meta[name="theme-color"]')
-    const visible = visiblePalettes()
-    const palette = visible.find(p => p.id === currentPaletteId()) || visible[0]
-    if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', isDark ? palette.dark : palette.light)
-    }
+    doc.documentElement.classList.toggle('reduce-motion', reduceMotion || motion.matches)
+    doc.querySelector('meta[name="theme-color"]').content = isDark ? themeColors.dark : themeColors.light
   }
-
-  // Check and init motion preference
-  // Condition: theme config || system preference || browser capability
-  function initMotionPref(doc = document) {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const supportsViewTransitions = 'startViewTransition' in doc
-    const shouldReduceMotion = reduceMotion || prefersReducedMotion || !supportsViewTransitions
-
-    doc.documentElement.classList.toggle('reduce-motion', shouldReduceMotion)
-  }
-
-  // Update theme before page transition to prevent flashing
+  root.classList.add('is-booting')
+  sync(document, dark)
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-booting')))
+  motion.addEventListener('change', () => root.classList.toggle('reduce-motion', reduceMotion || motion.matches))
   document.addEventListener('astro:before-swap', ({ newDocument }) => {
-    initTheme(newDocument)
-    initMotionPref(newDocument)
+    sync(newDocument, root.classList.contains('dark'))
   })
-
-  // Initialize theme on first load
-  initTheme()
-  initMotionPref()
 })()
 </script>
 
