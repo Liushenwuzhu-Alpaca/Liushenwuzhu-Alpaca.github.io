@@ -23,7 +23,7 @@ const data: { category: string, items: { name: string, desc: string }[] }[] = [
   {
     category: '硬件',
     items: [
-      { name: '游戏本', desc: '惠普 光影精灵9 Intel Core i7-14650HX +  NVIDIA GeForce RTX 4060 核显' },
+      { name: '游戏本', desc: '惠普 光影精灵9 Intel Core i7-14650HX + NVIDIA GeForce RTX 4060 独显' },
       { name: '轻薄本', desc: '机械革命 星耀14 AMD Ryzen 7 7840U + AMD Radeon 780M 核显' },
     ],
   },
@@ -47,7 +47,7 @@ const data: { category: string, items: { name: string, desc: string }[] }[] = [
 const populatedGroups = data.filter(group => group.items.length > 0)
 ---
 
-<Layout>
+<Layout pageTitle="装备">
   <section aria-labelledby="uses-title">
     <PageHead id="uses-title" kicker="Uses" title="装备" hm="Ma ki ra exec anw omnis oz mea." zh="平静专注地，启用我所有的装备" icon="USES" />
     <div class="page-body">

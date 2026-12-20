@@ -29,7 +29,7 @@ const allTags = await getAllTags(currentLang)
 const supportedLangs = await getTagSupportedLangs(tag)
 ---
 
-<Layout supportedLangs={supportedLangs}>
+<Layout pageTitle={`标签：${tag}`} supportedLangs={supportedLangs}>
   <section aria-labelledby="tag-post-title">
     <PageHead id="tag-post-title" kicker="Tag" title={tag} icon={`TAG_${tag}`} />
     <div class="page-body">

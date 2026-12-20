@@ -7,6 +7,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { OGImageRoute } from 'astro-og-canvas'
 import { getCollection } from 'astro:content'
+import { themeConfig } from '@/config'
 import { getPostDescription } from '@/utils/description'
 
 // 分享卡片固定使用 brass 亮色配色，不随访客所选配色变化
@@ -90,17 +91,20 @@ const chantBackgrounds = await renderChantBackgrounds(
   posts.flatMap((post: CollectionEntry<'posts'>) => post.data.hymmnos ? [post.data.hymmnos] : []),
 )
 
-// 文章 id 到卡片内容的映射
-const pages = Object.fromEntries(
-  posts.map((post: CollectionEntry<'posts'>) => [
-    post.id,
-    {
-      title: post.data.title,
-      description: getPostDescription(post, 'og'),
-      bgPath: (post.data.hymmnos && chantBackgrounds.get(post.data.hymmnos)) || BG_PATH,
-    },
-  ]),
-)
+const pages: Record<string, { title: string, description: string, bgPath: string }> = {
+  _site: {
+    title: themeConfig.site.title,
+    description: themeConfig.site.description,
+    bgPath: BG_PATH,
+  },
+}
+for (const post of posts) {
+  pages[post.data.abbrlink || post.id] = {
+    title: post.data.title,
+    description: getPostDescription(post, 'og'),
+    bgPath: (post.data.hymmnos && chantBackgrounds.get(post.data.hymmnos)) || BG_PATH,
+  }
+}
 
 // eslint-disable-next-line antfu/no-top-level-await
 export const { getStaticPaths, GET } = await OGImageRoute({
@@ -138,8 +142,8 @@ export const { getStaticPaths, GET } = await OGImageRoute({
       },
     },
     fonts: [
-      './public/fonts/NotoSansSC-Bold.otf',
-      './public/fonts/NotoSansSC-Regular.otf',
+      './src/assets/og/fonts/NotoSansSC-Bold.otf',
+      './src/assets/og/fonts/NotoSansSC-Regular.otf',
     ],
   }),
 })

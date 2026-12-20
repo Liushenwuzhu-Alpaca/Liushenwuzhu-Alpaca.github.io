@@ -16,7 +16,7 @@ const currentLang = getLangFromLocale(Astro.currentLocale)
 const allTags = await getAllTags(currentLang)
 ---
 
-<Layout>
+<Layout pageTitle="标签">
   <section aria-labelledby="tags-title">
     <PageHead id="tags-title" kicker="Tags" title="标签" hm="Wee yea ra echrra anw fandel wart." zh="与万千言语共鸣" icon="TAGS" />
     <div class="page-body">

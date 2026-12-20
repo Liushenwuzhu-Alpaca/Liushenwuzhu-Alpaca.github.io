@@ -19,7 +19,7 @@ const aboutEntry = allAboutEntries.find(entry => entry.data.lang === currentLang
 const { Content } = aboutEntry ? await render(aboutEntry) : { Content: null }
 ---
 
-<Layout>
+<Layout pageTitle="关于">
   <section aria-labelledby="about-title">
     <PageHead id="about-title" kicker="About" title="关于" hm="Ma num ra pic anw wasara oz mea, en tek tes dep." zh="我意识到了自己的丰富，并朝更深处前进" icon="ABOUT" />
     <div class="page-body heti">

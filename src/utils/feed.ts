@@ -16,88 +16,31 @@ const markdownParser = new MarkdownIt()
 const { title, description, i18nTitle, url, author } = themeConfig.site
 const { folo } = themeConfig.seo ?? {}
 
-// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-// Dynamically import all images from /src/content/posts/_images
 const imagesGlob = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/content/posts/_images/**/*.{jpeg,jpg,png,gif,webp}',
+  '/src/content/posts/**/*.{jpeg,jpg,png,gif,webp}',
 )
 
-/**
- * Converts relative image paths to absolute URLs
- *
- * @param srcPath - Relative image path from markdown content
- * @param baseUrl - Site base URL
- * @returns Optimized image URL or null if processing fails
- */
-async function _getAbsoluteImageUrl(srcPath: string, baseUrl: string) {
-  // Remove relative path prefixes (../ and ./) from image source path
-  const prefixRemoved = srcPath.replace(/^(?:\.\.\/)+|^\.\//, '')
-  const absolutePath = `/src/content/posts/${prefixRemoved}`
-  const imageImporter = imagesGlob[absolutePath]
+const getImagePath = memoize(async (path: string) => {
+  const load = imagesGlob[path]
+  if (!load)
+    throw new Error(`订阅源找不到文章配图：${path}`)
+  const image = await getImage({ src: (await load()).default })
+  return image.src
+})
 
-  if (!imageImporter) {
-    return null
-  }
-
-  // Import image module and extract its metadata
-  const imageMetadata = await imageImporter()
-    .then(importedModule => importedModule.default)
-    .catch((error) => {
-      console.warn(`Failed to import image: ${absolutePath}`, error)
-      return null
-    })
-
-  if (!imageMetadata) {
-    return null
-  }
-
-  // Create optimized image from metadata
-  const optimizedImage = await getImage({ src: imageMetadata })
-  return new URL(optimizedImage.src, baseUrl).toString()
-}
-
-// Export memoized version
-const getAbsoluteImageUrl = memoize(_getAbsoluteImageUrl)
-
-/**
- * Fix relative image paths in HTML content
- *
- * @param htmlContent HTML content string
- * @param baseUrl Base URL of the site
- * @returns Processed HTML string with all image paths converted to absolute URLs
- */
-async function fixRelativeImagePaths(htmlContent: string, baseUrl: string): Promise<string> {
+async function fixRelativeImagePaths(htmlContent: string, sourceFile: string): Promise<string> {
   const htmlDoc = parse(htmlContent)
-  const images = htmlDoc.getElementsByTagName('img')
-  const imagePromises = []
-
-  for (const img of images) {
+  // Markdown 相对路径以源文件为准，不能用可能经过 abbrlink 改写的发布地址。
+  const source = new URL(sourceFile, url)
+  await Promise.all(htmlDoc.getElementsByTagName('img').map(async (img) => {
     const src = img.getAttribute('src')
-    if (!src) {
-      continue
-    }
-
-    imagePromises.push((async () => {
-      try {
-        // Skip if not a relative path to src/content/posts/_images directory
-        if (!src.startsWith('./') && !src.startsWith('../') && !src.startsWith('_images/')) {
-          return
-        }
-
-        // Process images from src/content/posts/_images directory
-        const absoluteImageUrl = await getAbsoluteImageUrl(src, baseUrl)
-        if (absoluteImageUrl) {
-          img.setAttribute('src', absoluteImageUrl)
-        }
-      }
-      catch (error) {
-        console.warn(`Failed to convert relative image path to absolute URL: ${src}`, error)
-      }
-    })())
-  }
-
-  await Promise.all(imagePromises)
-
+    if (!src || /^[a-z][\w+.-]*:/i.test(src))
+      return
+    const image = new URL(src, source)
+    const resolved = src.startsWith('/') ? image : new URL(await getImagePath(decodeURIComponent(image.pathname)), url)
+    resolved.hash = image.hash
+    img.setAttribute('src', resolved.href)
+  }))
   return htmlDoc.toString()
 }
 
@@ -164,7 +107,7 @@ export async function generateFeed({ lang }: { lang?: Language } = {}) {
           await fixRelativeImagePaths(
             // Remove HTML comments before rendering markdown
             markdownParser.render(post.body.replace(/<!--[\s\S]*?-->/g, '')),
-            `${url}${base}/`,
+            post.filePath ?? `src/content/posts/${post.id}.md`,
           ),
           {
             // Allow <img> tags in feed content

@@ -89,7 +89,6 @@ export const themeConfig: ThemeConfig = {
       feedID: '',
       userID: '',
     },
-    apiflashKey: '',
   },
 
   // FOOTER SETTINGS

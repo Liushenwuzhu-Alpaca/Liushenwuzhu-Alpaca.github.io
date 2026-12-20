@@ -23,13 +23,14 @@ import '@fontsource/cormorant-garamond/500-italic.css'
 import '@/styles/transition.css'
 
 interface Props {
+  pageTitle?: string
   postTitle?: string
   postDescription?: string
   postSlug?: string
   supportedLangs?: Language[]
 }
 
-const { postTitle, postDescription, postSlug, supportedLangs = [] } = Astro.props
+const { pageTitle, postTitle, postDescription, postSlug, supportedLangs = [] } = Astro.props
 const { isPost } = getPageInfo(Astro.url.pathname)
 const fontStyle = themeConfig.global.fontStyle === 'serif' ? 'font-serif' : 'font-sans'
 const MarginBottom = isPost && themeConfig.comment.enabled
@@ -44,7 +45,7 @@ const MarginBottom = isPost && themeConfig.comment.enabled
     isPost ? 'scroll-smooth' : '',
   ]}
 >
-  <Head {postTitle} {postDescription} {postSlug} />
+  <Head {pageTitle} {postTitle} {postDescription} {postSlug} />
   <body>
     <Header supportedLangs={supportedLangs} />
     <main class:list={['wrap', MarginBottom]} data-pagefind-body>

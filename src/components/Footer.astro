@@ -25,41 +25,25 @@ const lastUpdated = latestDate
   ? `最后更新于 ${latestDate.getFullYear()} 年 ${latestDate.getMonth() + 1} 月 ${latestDate.getDate()} 日`
   : ''
 const socialLinks = links.map(({ name, url }) => {
-  const isRSS = url === '/atom.xml' || url === '/rss.xml'
-  const isEmail = /^[\w.-]+@[\w.-]+\.[a-z]{2,}$/i.test(url)
-
-  if (isRSS) {
-    const localizedPath = getLocalizedPath(url, currentLang)
-    const href = import.meta.env.DEV
-      ? localizedPath
-      : localizedPath.slice(0, -1)
-
+  if (/^https?:\/\//i.test(url)) {
     return {
       name,
-      href,
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    }
-  }
-
-  if (isEmail) {
-    const href = `mailto:${url}`
-    return {
-      name,
-      href,
+      'href': url,
+      'target': '_blank',
+      'rel': 'noopener noreferrer',
       'data-umami-event': 'outbound-link-click',
-      'data-umami-event-url': href,
+      'data-umami-event-url': url,
     }
   }
 
-  return {
-    name,
-    'href': url,
-    'target': '_blank',
-    'rel': 'noopener noreferrer',
-    'data-umami-event': 'outbound-link-click',
-    'data-umami-event-url': url,
+  if (/^[\w.-]+@[\w.-]+\.[a-z]{2,}$/i.test(url)) {
+    return { name, href: `mailto:${url}` }
   }
+
+  const path = getLocalizedPath(url, currentLang)
+  // 订阅源在开发环境是带尾斜杠的路由，构建后是 XML 文件。
+  const isFeed = url === '/atom.xml' || url === '/rss.xml'
+  return { name, href: isFeed && import.meta.env.PROD ? path.slice(0, -1) : path }
 })
 ---
 <footer class="foot">
