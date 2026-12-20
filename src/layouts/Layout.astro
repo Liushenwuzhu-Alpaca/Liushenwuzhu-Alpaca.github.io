@@ -1,7 +1,9 @@
 ---
 import type { Language } from '@/i18n/config'
+import CelestialBackdrop from '@/components/CelestialBackdrop.astro'
 import Footer from '@/components/Footer.astro'
 import Header from '@/components/Header.astro'
+import ObservatoryModal from '@/components/ObservatoryModal.astro'
 import SearchModal from '@/components/SearchModal.astro'
 import CodeCopyButton from '@/components/Widgets/CodeCopyButton.astro'
 import GithubCard from '@/components/Widgets/GithubCard.astro'
@@ -47,12 +49,14 @@ const MarginBottom = isPost && themeConfig.comment.enabled
 >
   <Head {pageTitle} {postTitle} {postDescription} {postSlug} />
   <body>
+    <CelestialBackdrop />
     <Header supportedLangs={supportedLangs} />
     <main class:list={['wrap', MarginBottom]} data-pagefind-body>
       <slot />
     </main>
     <Footer />
     <SearchModal />
+    <ObservatoryModal />
     <SoundEffect />
     <CodeCopyButton />
     <GithubCard />

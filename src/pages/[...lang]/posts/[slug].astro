@@ -12,12 +12,11 @@ import SeriesBox from '@/components/SeriesBox.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import { allLocales } from '@/config'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
-import { getTagPath } from '@/i18n/path'
+import { getLocalizedPath, getTagPath } from '@/i18n/path'
 import Layout from '@/layouts/Layout.astro'
 import { checkPostSlugDuplication, getAdjacentPosts, getRelatedPosts } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 import { getGrowthStage, getRevisionCount } from '@/utils/postmeta'
-
 
 export async function getStaticPaths() {
   const posts: CollectionEntry<'posts'>[] = await getCollection('posts')
@@ -84,30 +83,33 @@ const currentLang = getLangFromLocale(Astro.currentLocale)
 const slug = post.data.abbrlink || post.id.replace(/\.(md|mdx)$/, '')
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
+const tocHeadings = post.data.toc ? headings.filter(heading => heading.depth >= 2 && heading.depth <= 4) : []
 const { prev, next } = await getAdjacentPosts(slug, currentLang)
 const relatedPosts = await getRelatedPosts(slug, currentLang)
-// Resolve the content file path for git-based revision counting.
-// The content loader uses `src/content/posts/` as base — reconstruct the path.
-const contentPath = `src/content/posts/${post.id}`
 const stage = getGrowthStage(post.data)
-const revisionCount = getRevisionCount(contentPath)
-const revisionHistoryUrl = `https://github.com/Liushenwuzhu-Alpaca/Liushenwuzhu-Alpaca.github.io/commits/main/${contentPath}`
+// glob 的 filePath 是含扩展名的项目相对路径，不能用路由 slug 反推。
+const revisionCount = post.filePath ? getRevisionCount(post.filePath) : null
+const revisionHistoryUrl = post.filePath && revisionCount !== null
+  ? `https://github.com/Liushenwuzhu-Alpaca/Liushenwuzhu-Alpaca.github.io/commits/main/${post.filePath.split('/').map(encodeURIComponent).join('/')}`
+  : undefined
 const { tags } = post.data
+const { minutes } = remarkPluginFrontmatter
 ---
 <Layout
   postTitle={post.data.title}
   postDescription={description}
-  postSlug={post.data.abbrlink || post.id.replace(/\.(md|mdx)$/, '')}
+  postSlug={slug}
   supportedLangs={supportedLangs}
 >
   <ReadingProgress />
   <article class="post">
+    <a class="back-home" href={getLocalizedPath('/', currentLang)} data-pagefind-ignore>← 返回首页</a>
     <header class="ph">
       <div class="ph-icon">
-        <ChantIcon name={post.data.hymmnos ?? slug} size={150} transitionName={`icon-${slug}${currentLang ? `-${currentLang}` : ''}`} draw />
+        <ChantIcon name={post.data.hymmnos ?? slug} size={128} transitionName={`icon-${slug}${currentLang ? `-${currentLang}` : ''}`} draw />
       </div>
       <div>
-        {post.data.hymmnos && <span class="ph-chant" aria-hidden="true">{post.data.hymmnos}</span>}
+        {post.data.hymmnos && <span class="chant ph-chant" aria-hidden="true">{post.data.hymmnos}</span>}
         <h1 class="post-title">
           <span
             transition:name={`post-${slug}${currentLang ? `-${currentLang}` : ''}`}
@@ -128,191 +130,239 @@ const { tags } = post.data
           </div>
           <div>
             <dt>LENGTH</dt>
-            <dd>{remarkPluginFrontmatter.minutes} 分钟</dd>
+            <dd>{minutes == null ? '-' : `${minutes} 分钟`}</dd>
           </div>
-          {tags.length > 0 && (
-            <div>
-              <dt>TAGS</dt>
-              <dd>
-                {tags.map((tag, i) => (
-                  <>{i > 0 && ' / '}<a href={getTagPath(tag, currentLang)}>{tag}</a></>
-                ))}
-              </dd>
-            </div>
-          )}
-          {post.data.series && (
-            <div>
-              <dt>SERIES</dt>
-              <dd>{post.data.series}</dd>
-            </div>
-          )}
+          <div>
+            <dt>TAGS</dt>
+            <dd>
+              {tags.length
+? tags.map((tag, i) => (
+                <>{i > 0 && ' / '}<a href={getTagPath(tag, currentLang)}>{tag}</a></>
+              ))
+: '-'}
+            </dd>
+          </div>
+          <div>
+            <dt>SERIES</dt>
+            <dd>{post.data.series || '-'}</dd>
+          </div>
           <div>
             <dt>STATE</dt>
-            <dd class:list={[stage.stage === 'seed' && 'is-seed']}>{stage.label}</dd>
+            <dd class="growth-stage">{stage.label}</dd>
           </div>
-          {revisionCount !== null && revisionCount > 1 && (
-            <div>
-              <dt>REV</dt>
-              <dd><a href={revisionHistoryUrl} target="_blank" rel="noopener noreferrer">{revisionCount} 次</a></dd>
-            </div>
-          )}
+          <div>
+            <dt>REV</dt>
+            <dd>
+              {revisionHistoryUrl
+                ? <a href={revisionHistoryUrl} target="_blank" rel="noopener noreferrer">{revisionCount} 次</a>
+                : '-'}
+            </dd>
+          </div>
         </dl>
       </div>
     </header>
 
     <div class="layout">
-      {post.data.toc && <aside class="post-toc"><TOC headings={headings} /></aside>}
+      {tocHeadings.length > 1 && <aside class="post-toc" data-pagefind-ignore><TOC headings={tocHeadings} /></aside>}
 
-      <div class="post-main heti">
-        <div id="post-content">
+      <div class="post-main">
+        <div id="post-content" class="heti">
           <Content />
         </div>
-        <div id="post-copyright" />
+        <button
+          type="button"
+          class="endpiece-trigger"
+          aria-label="溯星 · 梅琉"
+          aria-controls="observatory-modal"
+          aria-haspopup="dialog"
+        />
         {post.data.series && (
           <SeriesBox series={post.data.series} currentId={slug} lang={currentLang} />
         )}
-        {relatedPosts.length > 0 && (
-          <hr class="hairline mt-12.6" />
-          <RelatedPosts posts={relatedPosts} lang={currentLang} />
-        )}
-        {(prev || next) && (
-          <hr class="hairline mt-12.6" />
-          <PostNav {prev} {next} lang={currentLang} />
-        )}
+        <RelatedPosts posts={relatedPosts} lang={currentLang} />
+        {(prev || next) && <PostNav {prev} {next} lang={currentLang} />}
         <Comment />
       </div>
     </div>
   </article>
 
-  <style>
-    /* .ph / .ph-icon 网格与移动端规则在 global.css */
+  <script>
+    function openObservatory() {
+      document.dispatchEvent(new Event('open-observatory-modal'))
+    }
 
-    /* 咏唱名（副标题）用塔语字形，纯装饰 */
+    document.addEventListener('astro:page-load', () => {
+      document.querySelector('.endpiece-trigger')?.addEventListener('click', openObservatory)
+    })
+    document.addEventListener('astro:before-swap', () => {
+      document.querySelector('.endpiece-trigger')?.removeEventListener('click', openObservatory)
+    })
+  </script>
+
+  <style>
+    .post {
+      padding-top: 34px;
+      --reader-accent: color-mix(in srgb, var(--optic) 70%, var(--ink));
+    }
+
+    :global(html.dark) .post {
+      --reader-accent: var(--optic);
+    }
+
+    .back-home {
+      display: inline-block;
+      font: 0.875rem/1.6 var(--sans);
+      color: var(--ink-faint);
+      transition: color 180ms var(--ease-out);
+    }
+
+    .post .ph {
+      padding-top: 24px;
+    }
+
     .ph-chant {
-      font-family: "Hymmnos", var(--serif);
-      font-size: 17px;
-      letter-spacing: 0.06em;
-      color: var(--glyph);
+      display: block;
+      margin-bottom: 8px;
+      font-size: 1.24rem;
+      letter-spacing: 0.09em;
     }
 
     .post-title {
-      max-width: 20em;
-      margin: 8px 0 16px;
-      font-size: 40px;
+      max-width: 24em;
+      margin: 0 0 18px;
+      font-size: clamp(1.68rem, 2.7vw, 2.3rem);
       font-weight: 600;
-      line-height: 1.38;
-      letter-spacing: 0.01em;
+      line-height: 1.4;
+      letter-spacing: 0.015em;
+      text-wrap: balance;
     }
 
-    /* 元信息格子：等宽大写 dt + 正文 dd，竖线分隔 */
     .meta {
       display: flex;
       flex-wrap: wrap;
-      margin: 22px 0 0;
-      border-top: 1px solid var(--hairline);
-    }
-
-    .meta div {
-      padding: 12px 26px 0 0;
-      margin-right: 26px;
-      border-right: 1px solid var(--hairline);
-    }
-
-    .meta div:last-child {
-      margin-right: 0;
-      border-right: 0;
+      gap: 14px 28px;
+      margin: 0;
+      font: 0.875rem/1.6 var(--sans);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-soft);
     }
 
     .meta dt {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.14em;
       color: var(--ink-faint);
     }
 
     .meta dd {
-      margin: 3px 0 0;
-      font-size: 15px;
-    }
-
-    .meta dd.is-seed {
-      color: var(--seal);
+      margin: 2px 0 0;
     }
 
     .meta a {
       color: inherit;
       text-decoration: none;
-      transition: color 0.2s ease-out;
+      transition: color 180ms var(--ease-out);
     }
 
+    .back-home:hover,
+    .growth-stage,
     .meta a:hover {
-      color: var(--accent);
+      color: var(--reader-accent);
     }
 
-    /* 正文 + 右侧目录 */
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 720px) 240px;
-      gap: 90px;
+      --prose-column: minmax(0, 660px);
+      grid-template-columns: var(--prose-column);
       justify-content: center;
-      padding-top: 50px;
-    }
-
-    /* 没有目录（toc 关闭或标题不足）时正文单栏居中 */
-    .layout:not(:has(#toc-container)) {
-      grid-template-columns: minmax(0, 720px);
-    }
-
-    .layout:not(:has(#toc-container)) .post-toc {
-      display: none;
-    }
-
-    .post-main {
-      grid-row: 1;
-      grid-column: 1;
-      min-width: 0;
-      max-width: none;
-      font-size: 17px;
-      line-height: 1.85;
+      padding-top: 42px;
     }
 
     .post-toc {
-      position: sticky;
-      top: 96px;
-      grid-row: 1;
-      grid-column: 2;
-      align-self: start;
-      font-size: 14px;
+      min-width: 0;
+      font: 0.875rem/1.5 var(--sans);
     }
 
-    /* 窄屏：单栏，目录以折叠形式放到正文上方 */
-    @media (max-width: 1100px) {
-      .layout {
-        grid-template-columns: minmax(0, 720px);
-        gap: 0;
+    .post-main {
+      min-width: 0;
+    }
+
+    @media (min-width: 1101px) {
+      .layout:has(.post-toc) {
+        grid-template-columns: var(--prose-column) 268px;
+        justify-content: space-between;
       }
 
-      .post-main,
-      .post-toc {
-        grid-row: auto;
+      .post-main {
+        grid-row: 1;
         grid-column: 1;
       }
 
       .post-toc {
-        position: static;
+        position: sticky;
+        top: 94px;
+        grid-row: 1;
+        grid-column: 2;
+        align-self: start;
       }
     }
 
-    @media (max-width: 760px) {
-      .post-title {
-        font-size: 27px;
-      }
+    .endpiece-trigger {
+      display: block;
+      width: min(100%, 380px);
+      margin: 52px auto 42px;
+      padding: 12px 0;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      opacity: 0.86;
+      transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-snap);
+    }
 
-      /* 窄屏格子会换行，竖线分隔改为纯留白 */
-      .meta div {
-        margin-right: 0;
-        border-right: 0;
+    .endpiece-trigger::before {
+      content: "";
+      display: block;
+      aspect-ratio: 960 / 168;
+      mask: url("/images/observatory/endpiece-h3-mask.webp") center / contain no-repeat;
+      --edge: color-mix(in srgb, var(--line) 32%, transparent);
+      background: linear-gradient(90deg, var(--edge), var(--line) 30%, var(--optic), var(--line) 70%, var(--edge));
+    }
+
+    .endpiece-trigger:is(:hover, :focus-visible) {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not(.reduce-motion)) .endpiece-trigger:hover {
+        transform: scale(1.02);
       }
+    }
+
+    .post-main :global(.post-after-section) {
+      margin-top: 28px;
+      padding-top: 28px;
+      border-top: 1px solid var(--hairline);
+      font: 0.95rem/1.6 var(--sans);
+      overflow-wrap: anywhere;
+    }
+
+    .post-main :global(.post-after-title) {
+      margin: 0 0 14px;
+      font: 600 1rem/1.5 var(--serif);
+      letter-spacing: 0.04em;
+      color: var(--line);
+    }
+
+    .post-main :global(.post-link) {
+      background: var(--paper-card);
+      border: 1px solid var(--hairline);
+      text-decoration: none;
+      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .post-main :global(.post-link:hover) {
+      border-color: var(--optic-line);
+      background: var(--paper-card-hover);
     }
   </style>
 </Layout>

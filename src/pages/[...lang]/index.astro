@@ -2,7 +2,7 @@
 import Astrolabe from '@/components/Astrolabe.astro'
 import ChantIcon from '@/components/ChantIcon.astro'
 import Seal from '@/components/Seal.astro'
-import { allLocales } from '@/config'
+import { allLocales, themeConfig } from '@/config'
 import { friends } from '@/data/friends'
 import { projects as fallbackProjects } from '@/data/projects'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
@@ -11,7 +11,7 @@ import Layout from '@/layouts/Layout.astro'
 import { getChantGeometry } from '@/utils/chant'
 import { getPinnedPosts, getPosts } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
-import { getPinnedRepos } from '@/utils/github'
+import { getPinnedRepos, getPublicRepos } from '@/utils/github'
 import { getSolarTerm } from '@/utils/solarterm'
 import { getWritingStats } from '@/utils/stats'
 
@@ -31,18 +31,27 @@ const featuredPosts = pinnedPosts.slice(0, 4)
 // 最近列表包含置顶文章
 const recentPostRows = allPosts.slice(0, 5)
 const featuredIds = new Set(featuredPosts.map(post => post.id))
-// Sync with the GitHub profile's pinned repos at build time; fall back to
-// the hand-maintained list in src/data/projects.ts when the fetch fails.
-const pinnedRepos = await getPinnedRepos('Liushenwuzhu-Alpaca')
-const homeProjects = (pinnedRepos
-  ? pinnedRepos.map(repo => ({
+// 置顶优先，不足时按项目页顺序补充非 fork 公开仓库。
+const projectLimit = 4
+const owner = themeConfig.site.author
+const repos = (await getPinnedRepos(owner) ?? []).slice(0, projectLimit)
+if (repos.length < projectLimit) {
+  for (const repo of await getPublicRepos(owner) ?? []) {
+    if (!repos.some(item => item.url === repo.url))
+      repos.push(repo)
+    if (repos.length === projectLimit)
+      break
+  }
+}
+const homeProjects = repos.length
+  ? repos.map(repo => ({
       name: repo.name,
       url: repo.url,
       desc: repo.description || repo.language || undefined,
       tags: repo.language && repo.description ? [repo.language] : [],
       stars: repo.stars,
     }))
-  : fallbackProjects.map(p => ({ ...p, stars: 0 }))).slice(0, 4)
+  : fallbackProjects.slice(0, projectLimit).map(p => ({ ...p, stars: 0 }))
 const homeFriends = friends.slice(0, 3)
 const today = new Date()
 const solarTerm = getSolarTerm(today)
@@ -65,11 +74,11 @@ function iconTransitionName(post: HomePost) {
     <div>
       <span class="kicker">{heroMeta}</span>
       <h1 id="home-title">写技术学习，<br />也写<em>缓慢的思考</em>。</h1>
-      <p class="intro">你好，我是 Liushenwuzhu-Alpaca，一名网络空间安全专业学生。在这里整理技术学习笔记，也保留学业与生活中的片段。</p>
+      <p class="intro">你好，我是 Liushenwuzhu-Alpaca，一名网络空间安全专业学生。在这里整理技术学习笔记，也保留学业与<span>生活中的片段。</span></p>
       <div class="who">
-        <div class="ava"><img src="/avatar.jpg" alt="头像：一只羊驼" width="52" height="52" /></div>
+        <img class="ava" src="/avatar.jpg" alt="头像：一只羊驼" width="48" height="48" />
         <div class="meta"><b>Liushenwuzhu-Alpaca</b>USTC · 网络空间安全</div>
-        <Seal char="向" size={40} rotate={-4} />
+        <Seal char="向" size={38} rotate={-4} />
       </div>
     </div>
     <figure class="dial"><Astrolabe /></figure>
@@ -95,7 +104,7 @@ function iconTransitionName(post: HomePost) {
                 <div class="m">
                   <time datetime={formatDate(post.data.published)}>{formatDate(post.data.published)}</time>
                   <span>{post.remarkPluginFrontmatter.minutes} 分钟</span>
-                  {tag && <span>{tag}</span>}
+                  {tag && <span class="meta-tag">{tag}</span>}
                 </div>
               </div>
             </a>
@@ -138,9 +147,9 @@ function iconTransitionName(post: HomePost) {
       <div class="rule"><span class="n">III</span><h2 id="projects-title">造物</h2></div>
       <div class="feat">
         {homeProjects.map(project => (
-          <a class="card card--plain" href={project.url} target="_blank" rel="noopener">
+          <a class="card card--plain" href={project.url} target="_blank" rel="noopener noreferrer">
             <div>
-              <h3>{project.name} <span class="arr" aria-hidden="true">→</span></h3>
+              <h3><span>{project.name}</span><span class="arr" aria-hidden="true">→</span></h3>
               {project.desc && <p>{project.desc}</p>}
               {(project.stars > 0 || project.tags.length > 0) && (
                 <div class="m">
@@ -151,14 +160,6 @@ function iconTransitionName(post: HomePost) {
             </div>
           </a>
         ))}
-        {homeProjects.length < 2 && (
-          <div class="card card--plain card--empty">
-            <div>
-              <h3>下一个造物，正在酝酿</h3>
-              <p>空着比编的好</p>
-            </div>
-          </div>
-        )}
       </div>
       <a class="more" href={getLocalizedPath('/projects/', currentLang)}>全部项目 <span aria-hidden="true">→</span></a>
     </section>
@@ -170,10 +171,10 @@ function iconTransitionName(post: HomePost) {
       <ul class="list list--friends">
         {homeFriends.map(friend => (
           <li>
-            <a href={friend.url} target="_blank" rel="noopener">
+            <a href={friend.url} target="_blank" rel="noopener noreferrer">
               {friend.avatar
-                ? <img src={friend.avatar} alt="" width="46" height="46" loading="lazy" data-fallback="/icons/favicon.svg" />
-                : <span class="f-ava" aria-hidden="true" />}
+                ? <img class="f-ava" src={friend.avatar} alt="" width="42" height="42" loading="lazy" />
+                : <span class="f-ava" aria-hidden="true">{friend.name.charAt(0)}</span>}
               <div>
                 <h3>{friend.name}</h3>
                 {friend.desc && <span class="d">{friend.desc}</span>}
@@ -188,11 +189,17 @@ function iconTransitionName(post: HomePost) {
   )}
 </Layout>
 <script>
-  // 友链头像加载失败时回退到站点图标
-  document.querySelectorAll<HTMLImageElement>('.list--friends img[data-fallback]').forEach((image) => {
-    image.addEventListener('error', () => {
-      image.src = image.dataset.fallback ?? '/icons/favicon.svg'
-    }, { once: true })
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLImageElement>('.list--friends img.f-ava').forEach((image) => {
+      const fallback = () => {
+        image.src = '/icons/favicon.svg'
+      }
+      // 软导航时，缓存中的失败响应可能早于页面事件返回。
+      if (!image.complete)
+        image.addEventListener('error', fallback, { once: true })
+      else if (!image.naturalWidth)
+        fallback()
+    })
   })
 </script>
 
@@ -202,219 +209,402 @@ function iconTransitionName(post: HomePost) {
     text-decoration: none;
   }
 
-  /* 首屏：左文右盘 */
+  .hero,
+  .card,
+  .list,
+  .more {
+    font-family: var(--sans);
+    line-height: 1.76;
+    overflow-wrap: anywhere;
+  }
+  h1,
+  h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    letter-spacing: 0.032em;
+  }
+
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 640px;
-    gap: 56px;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+    gap: 48px;
     align-items: center;
-    padding: 56px 0 40px;
+    padding: 58px 0 42px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .hero .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font: 0.8125rem/1.76 var(--mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+    color: var(--line);
+  }
+  .kicker::before {
+    content: "";
+    width: 14px;
+    height: 1px;
+    background: var(--optic);
+    transform: rotate(-23.5deg);
   }
   .hero h1 {
-    font-size: 50px;
-    line-height: 1.32;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    margin: 18px 0 22px;
+    margin: 0 0 22px;
+    font-size: clamp(2.25rem, 3.8vw, 3.15rem);
+    line-height: 1.3;
   }
   .hero h1 em {
+    display: inline-block;
+    position: relative;
     font-style: normal;
-    color: var(--accent);
-    background: linear-gradient(transparent 82%, var(--hairline) 82%);
+    color: var(--line);
+  }
+  .hero h1 em::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 3px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--optic), var(--line) 72%, transparent);
+    opacity: 0.72;
   }
   .hero .intro {
     color: var(--ink-soft);
-    max-width: 30em;
+    max-width: 34em;
+    font-size: 1.04rem;
+    line-height: 1.85;
     margin: 0 0 30px;
+    text-wrap: pretty;
+  }
+  .intro span {
+    white-space: nowrap;
   }
   .who {
-    display: flex;
+    display: inline-flex;
+    max-width: 100%;
     align-items: center;
     gap: 16px;
+    padding-top: 22px;
+    border-top: 1px solid var(--hairline);
   }
   .ava {
-    width: 58px;
-    height: 58px;
     flex: none;
     box-sizing: border-box;
-    border-radius: 50%;
-    padding: 3px;
-    border: 1px solid var(--line);
-    box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--hairline);
-  }
-  .ava img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
+    width: 48px;
+    height: 48px;
     object-fit: cover;
-    display: block;
+    padding: 2px;
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
   }
   .who .meta {
-    font-size: 14px;
+    min-width: 0;
+    margin-right: 10px;
+    font-size: 0.875rem;
     color: var(--ink-faint);
-    line-height: 1.6;
+    line-height: 1.3;
   }
   .who .meta b {
     display: block;
+    margin-bottom: 2px;
     color: var(--ink);
-    font-weight: 600;
-    font-size: 15px;
+    font: 600 1rem/1.3 var(--serif);
   }
-  /* 印章推到行尾 */
-  .who :global(.seal) {
-    margin-left: auto;
-  }
-
-  /* 星盘容器；盘面样式由 Astrolabe 组件自带 */
   .dial {
     position: relative;
-    width: 640px;
+    width: min(100%, 456px);
     aspect-ratio: 1;
-    margin: 0;
+    margin: 0 auto;
   }
 
-  /* 区块 */
-  section.blk {
-    margin-top: 76px;
+  .blk {
+    padding-top: 62px;
   }
-
-  /* 精选 / 造物：两列卡片 */
   .feat {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    border-top: 1px solid var(--hairline);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
   }
   .card {
+    position: relative;
     display: grid;
-    grid-template-columns: 52px 1fr;
+    grid-template-columns: 48px minmax(0, 1fr);
     gap: 18px;
-    padding: 26px 26px 28px 4px;
-    border-bottom: 1px solid var(--hairline);
+    padding: 24px 24px 22px;
+    background: var(--paper-card);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--specular);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+    transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out), transform 260ms var(--ease-snap);
   }
-  .card:nth-child(odd) {
-    border-right: 1px solid var(--hairline);
-    padding-right: 34px;
+  .card:only-child {
+    grid-column: 1 / -1;
   }
-  .card:nth-child(even) {
-    padding-left: 34px;
+  .card::before,
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
-  .card :global(.chant-icon) {
-    margin-top: 4px;
-    transition: transform 0.8s ease;
+  .card::before {
+    background: var(--sheen-sweep);
+    opacity: 0;
+    transition: opacity 240ms var(--ease-out);
   }
-  .card:hover :global(.chant-icon) {
-    transform: rotate(30deg);
+  .card::after {
+    height: 2px;
+    background: linear-gradient(90deg, var(--optic), var(--line));
+    transform-origin: left;
+    transform: scaleX(0);
   }
-  /* .chant、.list 基础规则在 global.css */
+  .card:is(:hover, :focus-visible, .is-locked) {
+    background-color: var(--paper-card-hover);
+    border-color: var(--line-strong);
+  }
+  .card:focus-visible {
+    outline-offset: -4px;
+  }
+  .card:is(:hover, :focus-visible, .is-locked)::before {
+    opacity: 1;
+  }
+  .card:is(:hover, :focus-visible, .is-locked)::after {
+    transform: scaleX(1);
+  }
+  .card > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .chant {
+    line-height: 1.4;
+  }
+  .card .chant {
+    margin-bottom: 5px;
+    font-size: 1.12rem;
+    letter-spacing: 0.09em;
+    opacity: 0.92;
+  }
   .card h3 {
-    font-size: 20px;
-    line-height: 1.5;
-    margin: 4px 0 8px;
-    font-weight: 600;
-    transition: color 0.3s ease-out;
-  }
-  .card:hover h3 {
-    color: var(--accent);
+    margin: 0 0 10px;
+    text-wrap: balance;
+    font-size: 1.14rem;
+    line-height: 1.48;
   }
   .card p {
-    margin: 0 0 10px;
+    margin: 0 0 16px;
     color: var(--ink-soft);
-    font-size: 15px;
-    line-height: 1.8;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .card .m {
-    font-size: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: auto;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
     color: var(--ink-faint);
   }
-  .card .m > * + *::before {
-    content: "·";
-    margin: 0 7px;
-    color: var(--line);
+  .meta-tag {
+    color: color-mix(in srgb, var(--optic) 75%, var(--ink));
   }
-
-  /* 造物卡片：无图标，单列 */
   .card--plain {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 22px 18px;
+  }
+  .card--plain h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    font: 600 1.02rem/1.48 var(--mono);
   }
   .card--plain .arr {
-    color: var(--accent);
+    color: var(--line);
   }
-  .card--empty h3,
-  .card--empty:hover h3 {
-    color: var(--ink-soft);
-  }
-  .card--empty p {
-    color: var(--ink-faint);
+  .card--plain p {
+    margin-bottom: 10px;
+    -webkit-line-clamp: 2;
   }
 
-  /* 最近 / 友邻：行列表基础规则见 global.css */
+  .list {
+    border-top: 1px solid var(--hairline);
+  }
+  .list li a {
+    position: relative;
+    grid-template-columns: 96px 32px minmax(0, 1fr) auto;
+    padding: 15px 14px 15px 12px;
+    border-bottom-color: var(--hairline-soft);
+    transition: background-color 180ms var(--ease-out), padding-inline 220ms var(--ease-snap);
+  }
+  .list li a::before {
+    content: "";
+    position: absolute;
+    inset: 18% auto 18% 0;
+    width: 2px;
+    background: var(--optic);
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }
+  .list li a:is(:hover, :focus-visible, .is-locked) {
+    background-color: color-mix(in srgb, var(--paper-card) 88%, transparent);
+  }
+  .list li a:is(:hover, :focus-visible, .is-locked)::before {
+    opacity: 1;
+  }
+  .list li a:hover h3 {
+    color: var(--ink);
+  }
+  .list time,
+  .list .tags {
+    font-size: 0.875rem;
+  }
+  .list time {
+    white-space: nowrap;
+  }
+  .list .tags {
+    max-width: 32ch;
+    white-space: normal;
+    text-align: right;
+  }
+  .list h3 {
+    font-size: 1.07rem;
+    line-height: 1.46;
+  }
+  .list .chant {
+    margin-top: 3px;
+    opacity: 0.86;
+  }
 
-  /* 友邻行：圆形头像 + 名字描述 + 箭头 */
   .list--friends li a {
-    grid-template-columns: 46px 1fr auto;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 16px;
   }
-  .list--friends img,
   .list--friends .f-ava {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: var(--paper-card);
     border: 1px solid var(--hairline);
     object-fit: cover;
-    display: block;
     box-sizing: border-box;
+    font: 600 1rem var(--serif);
+    color: var(--line);
+  }
+  .list--friends h3 {
+    margin-bottom: 2px;
+    font-size: 1.04rem;
+    font-weight: 600;
   }
   .list--friends .d {
     display: block;
-    font-size: 14px;
+    font-size: 0.91rem;
     color: var(--ink-soft);
-    line-height: 1.6;
   }
   .list--friends .arr {
-    color: var(--accent);
-    transition: transform 0.3s ease-out;
+    color: var(--ink-faint);
   }
-  .list--friends li a:hover .arr {
-    transform: translateX(4px);
-  }
-
   .more {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-top: 22px;
-    font-size: 15px;
-    color: var(--accent);
+    margin-top: 18px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid transparent;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+    transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+  .more:is(:hover, :focus-visible) {
+    color: var(--optic);
+    border-bottom-color: var(--optic-line);
+  }
+  .arr,
+  .more span {
+    transition: transform 220ms var(--ease-snap), color 180ms var(--ease-out);
+  }
+  a:is(:hover, :focus-visible) .arr {
+    color: var(--optic);
   }
 
-  @media (max-width: 1180px) {
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.reduce-motion)) .card::after {
+      transition: transform 300ms var(--ease-snap);
+    }
+    :global(html:not(.reduce-motion)) .card:is(:hover, :focus-visible, .is-locked) {
+      transform: translateY(-2px);
+    }
+    :global(html:not(.reduce-motion)) .list li a:is(:hover, :focus-visible, .is-locked) {
+      padding-inline: 18px 8px;
+    }
+    :global(html:not(.reduce-motion)) a:is(:hover, :focus-visible) .arr,
+    :global(html:not(.reduce-motion)) .more:is(:hover, :focus-visible) span {
+      transform: translateX(4px);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero,
+    .feat {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .hero {
-      grid-template-columns: 1fr;
+      gap: 32px;
+      padding: 36px 0 32px;
     }
     .dial {
-      width: min(640px, 100%);
-      margin: 0 auto;
+      max-width: 360px;
     }
   }
 
   @media (max-width: 760px) {
-    .hero {
-      padding-top: 30px;
-      gap: 30px;
-    }
     .hero h1 {
-      font-size: 32px;
+      font-size: min(2.25rem, 9.5vw);
     }
-    .feat {
-      grid-template-columns: 1fr;
+    .list:not(.list--friends) li a {
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 10px 12px;
     }
-    .card,
-    .card:nth-child(n) {
-      border-right: 0;
-      padding: 22px 0;
+    .list time {
+      grid-column: auto;
+      order: 0;
     }
-    .list--friends li a {
-      grid-template-columns: 46px 1fr auto;
+    .list :global(.chant-icon) {
+      display: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .who {
+      gap: 12px;
+    }
+    .who .meta {
+      margin-right: 0;
+    }
+    .card {
+      padding: 18px 16px;
+      gap: 12px;
+    }
+  }
+  @media (max-width: 360px) {
+    .list:not(.list--friends) li a {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+    .card:not(.card--plain) {
+      grid-template-columns: 36px minmax(0, 1fr);
+    }
+    .card :global(.chant-icon) {
+      width: 36px;
+      height: 36px;
     }
   }
 </style>

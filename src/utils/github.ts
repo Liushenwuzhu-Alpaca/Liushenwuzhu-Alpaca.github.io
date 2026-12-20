@@ -1,3 +1,5 @@
+import { memoize } from '@/utils/cache'
+
 export interface RepoInfo {
   name: string
   description: string | null
@@ -76,7 +78,7 @@ export async function getPinnedRepos(user: string): Promise<RepoInfo[] | null> {
  * GitHub REST API (rate limit: 60 req/hour per IP - fine for CI builds).
  * Returns null on any failure so callers can fall back to static data.
  */
-export async function getPublicRepos(user: string): Promise<RepoInfo[] | null> {
+export const getPublicRepos = memoize(async (user: string): Promise<RepoInfo[] | null> => {
   try {
     const res = await fetch(
       `https://api.github.com/users/${user}/repos?per_page=100&sort=pushed&direction=desc`,
@@ -114,4 +116,4 @@ export async function getPublicRepos(user: string): Promise<RepoInfo[] | null> {
   catch {
     return null
   }
-}
+})

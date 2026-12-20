@@ -13,31 +13,48 @@ interface Props {
 const { prev, next, lang = defaultLocale } = Astro.props
 ---
 
-<div class="rows">
+<nav class="post-after-section post-nav" aria-label="文章导航" data-pagefind-ignore>
   {prev && (
-    <a class="row" href={getPostPath(prev.data.abbrlink || prev.id.replace(/\.(md|mdx)$/, ''), lang)}>
+    <a class="post-link" rel="prev" href={getPostPath(prev.data.abbrlink || prev.id.replace(/\.(md|mdx)$/, ''), lang)}>
       <span class="post-nav-label">← 上一篇</span>
-      <h3><span class="u">{prev.data.title}</span></h3>
+      <strong>{prev.data.title}</strong>
     </a>
   )}
   {next && (
-    <a class="row" href={getPostPath(next.data.abbrlink || next.id.replace(/\.(md|mdx)$/, ''), lang)}>
+    <a class="post-link" rel="next" href={getPostPath(next.data.abbrlink || next.id.replace(/\.(md|mdx)$/, ''), lang)}>
       <span class="post-nav-label">→ 下一篇</span>
-      <h3><span class="u">{next.data.title}</span></h3>
+      <strong>{next.data.title}</strong>
     </a>
   )}
-</div>
+</nav>
 
 <style>
-  .post-nav-label {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    color: var(--accent);
-    display: block;
-    margin-bottom: 2px;
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
-  .rows .row:only-child {
-    border-bottom: none;
+  .post-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+  }
+  .post-link[rel="next"] {
+    grid-column: -2;
+    text-align: right;
+  }
+  .post-nav-label {
+    font-size: 0.875rem;
+    color: var(--line);
+  }
+  strong {
+    font: 600 0.96rem/1.45 var(--serif);
+    color: var(--ink);
+  }
+  @media (max-width: 760px) {
+    .post-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

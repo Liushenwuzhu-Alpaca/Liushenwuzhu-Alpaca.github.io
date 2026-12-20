@@ -10,79 +10,48 @@ interface Props {
 const { currentLang } = getPageInfo(Astro.url.pathname)
 const currentUI = ui[currentLang as keyof typeof ui] ?? {}
 
-const { headings = [] } = Astro.props
-const filteredHeadings = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
+const { headings } = Astro.props
 ---
 
-{filteredHeadings.length > 1 && (
-  <div
-    id="toc-container"
-    class="toc"
-  >
-    <input
-      type="checkbox"
-      id="toc-toggle"
-      hidden
-    />
-    <div class="toc-head">
-      <label
-        for="toc-toggle"
-        class="toc-label"
-      >
-        <span id="toc-mobile-text" class="kicker">
-          {currentUI.toc}
-        </span>
-        <span id="toc-progress-idx" class="toc-idx" aria-hidden="true">
-          01 / {String(filteredHeadings.length).padStart(2, '0')}
-        </span>
-      </label>
-    </div>
-
-    <div id="toc-accordion-wrapper">
-      <nav
-        id="toc-accordion-content"
-        class="toc"
-        aria-label="Table of Contents"
-      >
-        <div class="toc-string-wrap" id="toc-string-wrap">
-          <svg class="toc-string" id="toc-string-svg" aria-hidden="true">
-            <path id="toc-string-track" class="toc-string-track" />
-            <path id="toc-string-progress" class="toc-string-progress" />
-            <circle id="toc-string-node" class="toc-string-node" cx="6" cy="14" r="3.2" />
-          </svg>
-          <ul id="toc-links-list">
-            {filteredHeadings.map(heading => (
-              <li
-                class={`toc-depth-${heading.depth}`}
-              >
-                <a
-                  href={`#${heading.slug}`}
-                  data-heading-id={heading.slug}
-                  class:list={[
-                    { 'no-heti toc-links-h2': heading.depth === 2 },
-                    { 'no-heti toc-links-h3': heading.depth === 3 },
-                    { 'no-heti toc-links-h4': heading.depth === 4 },
-                  ]}
-                >
-                  {heading.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
-    </div>
+<div id="toc-container" class="toc">
+  <input type="checkbox" id="toc-toggle" aria-controls="toc-accordion-content" />
+  <div class="toc-head">
+    <label for="toc-toggle" class="toc-label">
+      <span id="toc-mobile-text">{currentUI.toc}</span>
+      <span id="toc-progress-idx" class="toc-idx" aria-hidden="true">
+        01 / {String(headings.length).padStart(2, '0')}
+      </span>
+    </label>
   </div>
-)}
+
+  <div id="toc-accordion-wrapper">
+    <nav id="toc-accordion-content" aria-label={currentUI.toc}>
+      <div class="toc-string-wrap" id="toc-string-wrap">
+        <svg class="toc-string" id="toc-string-svg" aria-hidden="true">
+          <path id="toc-string-track" class="toc-string-track" />
+          <path id="toc-string-progress" class="toc-string-progress" />
+          <rect id="toc-string-node" class="toc-string-node" x="-3.5" y="-3.5" width="7" height="7" />
+        </svg>
+        <ul id="toc-links-list">
+          {headings.map(heading => (
+            <li class={`toc-depth-${heading.depth}`}>
+              <a
+                href={`#${heading.slug}`}
+                data-heading-id={heading.slug}
+                class={`no-heti toc-links-h${heading.depth}`}
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  </div>
+</div>
 
 <script>
-let observer: IntersectionObserver | null = null
-let resizeObserver: ResizeObserver | null = null
-let scrollHandler: (() => void) | null = null
-let clickHandler: ((event: Event) => void) | null = null
-let mediaChangeHandler: (() => void) | null = null
-let ticking = false
-let lastLink: Element | null = null
+let cleanupTOC: (() => void) | undefined
 let rafId = 0
 let lastFrameTime = 0
 
@@ -103,10 +72,11 @@ const stringState = {
 }
 
 const isDesktop = window.matchMedia('(min-width: 1101px)')
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 function isReducedMotion(): boolean {
   return document.documentElement.classList.contains('reduce-motion')
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    || reducedMotion.matches
 }
 
 function getHeadingElements(tocList: HTMLElement) {
@@ -166,8 +136,7 @@ function drawString() {
 
   progress.setAttribute('d', upperD)
   track.setAttribute('d', lowerD)
-  node.setAttribute('cx', apexX.toFixed(1))
-  node.setAttribute('cy', y.toFixed(1))
+  node.setAttribute('transform', `translate(${apexX.toFixed(1)} ${y.toFixed(1)}) rotate(45)`)
 }
 
 function stopStringAnim() {
@@ -262,295 +231,224 @@ function syncStringToLink(link: Element | null, impulse = 0) {
   startStringAnim()
 }
 
-function updateProgressIndex(tocList: HTMLElement, nextLink: Element | null) {
-  const idxEl = document.getElementById('toc-progress-idx')
-  if (!idxEl) {
-    return
-  }
-  const links = [...tocList.querySelectorAll<HTMLAnchorElement>('a[data-heading-id]')]
-  const idx = nextLink ? links.indexOf(nextLink as HTMLAnchorElement) : -1
-  const current = idx >= 0 ? idx + 1 : 1
-  const pad = (n: number) => String(n).padStart(2, '0')
-  idxEl.textContent = `${pad(current)} / ${pad(links.length)}`
-}
-
-function setCurrentLink(nextLink: Element | null, options: { isClick?: boolean } = {}) {
+function setupTOC() {
+  cleanupTOC?.()
   const tocList = document.getElementById('toc-links-list')
-  if (!tocList) {
-    return
-  }
-
-  const prevLink = tocList.querySelector('a.is-current')
-  const changed = prevLink !== nextLink
-
-  if (changed) {
-    tocList.querySelectorAll('a.is-current').forEach((link) => {
-      link.classList.remove('is-current')
-    })
-
-    if (nextLink) {
-      nextLink.classList.add('is-current')
-    }
-    updateProgressIndex(tocList, nextLink)
-  }
-
-  if (nextLink && (changed || options.isClick || !stringState.initialized)) {
-    const impulse = options.isClick ? 175 : (changed ? 115 : 0)
-    syncStringToLink(nextLink, impulse)
-  }
-}
-
-function scrollCurrentIntoView(activeLink: Element | null) {
-  if (!activeLink || activeLink === lastLink || !isDesktop.matches) {
-    return
-  }
-
-  activeLink.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  lastLink = activeLink
-}
-
-function handleScrollIntoView() {
-  if (!ticking && isDesktop.matches) {
-    window.requestAnimationFrame(() => {
-      const activeLink = document.querySelector('#toc-links-list a.is-current')
-      scrollCurrentIntoView(activeLink)
-      ticking = false
-    })
-    ticking = true
-  }
-}
-
-function resolveInitialLink(pairs: { link: HTMLAnchorElement, heading: HTMLElement }[]): Element | null {
-  let nearestTop = Number.NEGATIVE_INFINITY
-  let current: Element | null = null
-  for (const { link, heading } of pairs) {
-    const top = heading.getBoundingClientRect().top
-    if (top <= 120 && top > nearestTop) {
-      nearestTop = top
-      current = link
-    }
-  }
-  return current ?? pairs[0]?.link ?? null
-}
-
-function setupObserver() {
-  cleanupObserver()
-
-  const tocList = document.getElementById('toc-links-list')
-  if (!tocList) {
+  const nav = document.getElementById('toc-accordion-content')
+  const wrap = document.getElementById('toc-string-wrap')
+  const counter = document.getElementById('toc-progress-idx')
+  const content = document.getElementById('post-content')
+  if (!tocList || !nav || !wrap || !counter || !content) {
     return
   }
 
   const pairs = getHeadingElements(tocList)
-  if (pairs.length === 0) {
+  if (!pairs.length) {
     return
   }
+  const total = String(pairs.length).padStart(2, '0')
+  let current = -1
+  let scrollFrame = 0
 
-  const visible = new Map<Element, IntersectionObserverEntry>()
+  const activate = (index: number, clicked = false) => {
+    const { link } = pairs[index]
+    if (current !== index) {
+      const previous = pairs[current]?.link
+      previous?.classList.remove('is-current')
+      previous?.removeAttribute('aria-current')
+      link.classList.add('is-current')
+      link.setAttribute('aria-current', 'location')
+      counter.textContent = `${String(index + 1).padStart(2, '0')} / ${total}`
+      current = index
+    }
+    else if (!clicked && stringState.initialized) {
+      return
+    }
 
-  observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        visible.set(entry.target, entry)
+    if (!isDesktop.matches) {
+      return
+    }
+
+    syncStringToLink(link, clicked ? 175 : 115)
+    // 只滚动目录内部，避免 scrollIntoView 连带滚动整篇文章。
+    const bounds = nav.getBoundingClientRect()
+    const item = link.getBoundingClientRect()
+    const delta = item.top < bounds.top ? item.top - bounds.top : Math.max(0, item.bottom - bounds.bottom)
+    if (delta) {
+      nav.scrollBy({ top: delta, behavior: isReducedMotion() ? 'instant' : 'smooth' })
+    }
+  }
+
+  const update = () => {
+    scrollFrame = 0
+    // 找到最后一个越过顶栏下方阅读线的标题，快速跳转跨过整节时也能准确定位。
+    let start = 0
+    let end = pairs.length
+    while (start < end) {
+      const mid = (start + end) >>> 1
+      if (pairs[mid].heading.getBoundingClientRect().top <= 120) {
+        start = mid + 1
       }
       else {
-        visible.delete(entry.target)
+        end = mid
       }
     }
-
-    let current: Element | null = null
-    let bestRatio = -1
-    let bestTop = Number.POSITIVE_INFINITY
-
-    for (const { link, heading } of pairs) {
-      const entry = visible.get(heading)
-      if (!entry) {
-        continue
-      }
-
-      const top = entry.boundingClientRect.top
-      const ratio = entry.intersectionRatio
-      if (ratio > bestRatio || (ratio === bestRatio && top < bestTop)) {
-        bestRatio = ratio
-        bestTop = top
-        current = link
-      }
-    }
-
-    // Fallback: nearest heading above the fold when none are intersecting.
-    if (!current) {
-      current = resolveInitialLink(pairs)
-    }
-
-    setCurrentLink(current)
-    handleScrollIntoView()
-  }, {
-    rootMargin: '-10% 0px -70% 0px',
-    threshold: [0, 0.1, 0.25, 0.5, 1],
-  })
-
-  for (const { heading } of pairs) {
-    observer.observe(heading)
+    activate(Math.max(0, start - 1))
   }
 
-  // 点击目录项时立即拨弦反馈，不必等待平滑滚动触发交叉观察
-  clickHandler = (event: Event) => {
-    const target = event.target as Element | null
-    const link = target?.closest<HTMLAnchorElement>('a[data-heading-id]')
-    if (link && tocList.contains(link)) {
-      setCurrentLink(link, { isClick: true })
+  const scheduleUpdate = () => {
+    if (!scrollFrame) {
+      scrollFrame = window.requestAnimationFrame(update)
     }
   }
-  tocList.addEventListener('click', clickHandler)
 
-  // 字体加载或窗口缩放引起高度变化时重新校准琴弦顶点坐标
-  const wrap = document.getElementById('toc-string-wrap')
-  if (wrap && 'ResizeObserver' in window) {
-    resizeObserver = new ResizeObserver(() => {
-      const activeLink = tocList.querySelector('a.is-current')
-      if (activeLink && isDesktop.matches) {
-        const centerY = measureLinkCenter(activeLink)
-        if (centerY !== null) {
-          stringState.targetY = centerY
-          if (!rafId) {
-            stringState.y = centerY
-            drawString()
-          }
-        }
-      }
-    })
-    resizeObserver.observe(wrap)
+  const onClick = (event: MouseEvent) => {
+    if (!(event.target instanceof Element) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return
+    }
+    const target = event.target.closest('a[data-heading-id]')
+    const index = pairs.findIndex(({ link }) => link === target)
+    if (index >= 0) {
+      activate(index, true)
+    }
   }
 
-  mediaChangeHandler = () => {
-    if (isDesktop.matches) {
+  const resizeObserver = new ResizeObserver((entries) => {
+    if (entries.some(entry => entry.target === wrap)) {
       stringState.initialized = false
-      const activeLink = tocList.querySelector('a.is-current') ?? resolveInitialLink(pairs)
-      syncStringToLink(activeLink, 0)
     }
-    else {
-      stopStringAnim()
-    }
-  }
-  isDesktop.addEventListener('change', mediaChangeHandler)
-
-  // Seed initial current item based on actual scroll position.
-  setCurrentLink(resolveInitialLink(pairs))
-  scrollHandler = handleScrollIntoView
-  document.addEventListener('scroll', scrollHandler, { passive: true })
-}
-
-function cleanupObserver() {
-  stopStringAnim()
-  if (observer) {
-    observer.disconnect()
-    observer = null
-  }
-  if (resizeObserver) {
-    resizeObserver.disconnect()
-    resizeObserver = null
-  }
-  if (scrollHandler) {
-    document.removeEventListener('scroll', scrollHandler)
-    scrollHandler = null
-  }
-  if (clickHandler) {
-    document.getElementById('toc-links-list')?.removeEventListener('click', clickHandler)
-    clickHandler = null
-  }
-  if (mediaChangeHandler) {
-    isDesktop.removeEventListener('change', mediaChangeHandler)
-    mediaChangeHandler = null
-  }
-  const tocList = document.getElementById('toc-links-list')
-  tocList?.querySelectorAll('a.is-current').forEach((link) => {
-    link.classList.remove('is-current')
+    scheduleUpdate()
   })
-  stringState.initialized = false
-  stringState.vel = 0
-  stringState.pluck = REST_PLUCK
-  lastLink = null
-  ticking = false
+  resizeObserver.observe(wrap)
+  resizeObserver.observe(content)
+  tocList.addEventListener('click', onClick)
+  document.addEventListener('scroll', scheduleUpdate, { passive: true })
+  update()
+
+  cleanupTOC = () => {
+    window.cancelAnimationFrame(scrollFrame)
+    stopStringAnim()
+    resizeObserver.disconnect()
+    tocList.removeEventListener('click', onClick)
+    document.removeEventListener('scroll', scheduleUpdate)
+    stringState.initialized = false
+    cleanupTOC = undefined
+  }
 }
 
-document.addEventListener('astro:page-load', setupObserver)
-document.addEventListener('astro:before-swap', cleanupObserver)
+document.addEventListener('astro:page-load', setupTOC)
+document.addEventListener('astro:before-swap', () => cleanupTOC?.())
 </script>
 
 <style>
-  /* 窄屏（≤1100px）：正文上方的折叠手风琴，点击标签展开 */
-  #toc-container {
-    margin-bottom: 1.5rem;
-    padding-left: 1rem;
-    border-left: 2px solid color-mix(in oklab, var(--secondary) 15%, transparent);
-  }
-
-  .toc-head {
-    position: relative;
-    width: 100%;
-    height: 3rem;
-  }
-
   .toc-label {
-    position: absolute;
-    inset: 0;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
+    gap: 12px;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .toc-idx,
-  .toc-string {
-    display: none;
+  #toc-mobile-text {
+    margin: 0 auto 0 0;
+    font-weight: 600;
+    letter-spacing: 0.08em;
   }
 
-  /* 窄屏下三、四级标题缩进 */
-  .toc-depth-3 {
-    margin-left: 1rem;
+  .toc-idx {
+    font: 0.78rem/1.5 var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--line);
   }
 
-  .toc-depth-4 {
-    margin-left: 2rem;
+  #toc-links-list {
+    margin: 0;
+    list-style: none;
+    color: var(--ink-soft);
   }
 
-  /* 宽屏（>1100px）：右栏常驻目录，以阻尼弹性琴弦承载阅读进度与当前章节 */
-  @media (min-width: 1101px) {
+  #toc-links-list > li {
+    margin: 0;
+    padding: 5px 0;
+  }
+
+  #toc-links-list a {
+    display: block;
+    font-size: inherit;
+    line-height: 1.5;
+    text-decoration: none;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    color: inherit;
+    transition: color 180ms var(--ease-out);
+  }
+
+  #toc-links-list a:hover {
+    color: var(--ink);
+  }
+
+  #toc-links-list a.is-current {
+    color: var(--reader-accent);
+  }
+
+  #toc-links-list > li.toc-depth-3 {
+    padding-inline-start: 12px;
+  }
+
+  #toc-links-list > li.toc-depth-4 {
+    padding-inline-start: 24px;
+  }
+
+  @media (max-width: 1100px) {
     #toc-container {
-      margin-bottom: 0;
-      padding-left: 0;
-      border: 0;
+      margin-bottom: 1.5rem;
     }
 
-    .toc-head {
-      height: auto;
+    #toc-toggle {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
     }
 
-    /* 常驻展开，标签只作标题与章节序号，不再可点 */
+    #toc-toggle:focus-visible + .toc-head {
+      outline: 2px solid var(--optic);
+      outline-offset: 2px;
+    }
+
     .toc-label {
-      position: static;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin: 0 0 12px;
-      cursor: default;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .toc-label::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      margin-right: 3px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      transform: rotate(45deg);
+    }
+
+    #toc-toggle:checked + .toc-head .toc-label::after {
+      transform: rotate(225deg);
+    }
+
+    #toc-toggle:not(:checked) ~ #toc-accordion-wrapper,
+    .toc-string {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1101px) {
+    #toc-toggle {
+      display: none;
+    }
+
+    .toc-label {
+      margin-bottom: 14px;
+      padding-bottom: 8px;
       pointer-events: none;
-    }
-
-    /* 标签只显示 kicker 样式的「目录」 */
-    #toc-mobile-text {
-      display: block;
-      margin: 0;
-      font-weight: 400;
-    }
-
-    .toc-idx {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink-faint);
     }
 
     #toc-accordion-wrapper,
@@ -560,7 +458,7 @@ document.addEventListener('astro:before-swap', cleanupObserver)
 
     #toc-accordion-content,
     #toc-toggle:checked ~ #toc-accordion-wrapper #toc-accordion-content {
-      max-height: calc(100vh - 96px - 80px);
+      max-height: calc(100dvh - 174px);
       padding: 0;
       overflow-y: auto;
       scrollbar-width: none;
@@ -583,7 +481,7 @@ document.addEventListener('astro:before-swap', cleanupObserver)
 
     .toc-string-track {
       fill: none;
-      stroke: var(--hairline);
+      stroke: var(--line-strong);
       stroke-width: 1.1;
       stroke-linecap: round;
     }
@@ -596,52 +494,17 @@ document.addEventListener('astro:before-swap', cleanupObserver)
     }
 
     .toc-string-node {
-      fill: var(--seal);
-    }
-
-    :global(html.dark) .toc-string-node {
-      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--seal) 70%, transparent));
+      fill: var(--optic);
     }
 
     #toc-links-list {
-      margin: 0;
-      padding: 0 0 0 26px;
-      border-left: 0;
+      padding-left: 26px;
+      font-size: 0.855rem;
     }
 
-    #toc-links-list > li {
-      position: relative;
-      margin: 0;
-      padding: 5px 0;
-      line-height: 1.55;
-      color: var(--ink-soft);
-    }
-
-    /* 三、四级标题缩进 */
     #toc-links-list > li.toc-depth-3,
     #toc-links-list > li.toc-depth-4 {
       font-size: 13px;
-    }
-
-    #toc-links-list > li.toc-depth-3 {
-      padding-left: 12px;
-    }
-
-    #toc-links-list > li.toc-depth-4 {
-      padding-left: 24px;
-    }
-
-    #toc-links-list a {
-      display: block;
-      font-size: inherit;
-      font-weight: 400;
-      color: inherit;
-      text-decoration: none;
-      transition: color 0.3s ease-out;
-    }
-
-    #toc-links-list a:hover {
-      color: var(--accent);
     }
 
     #toc-links-list a.is-current {
@@ -649,7 +512,6 @@ document.addEventListener('astro:before-swap', cleanupObserver)
       padding-left: 0;
       border-left: 0;
       font-weight: 500;
-      color: var(--ink);
     }
   }
 </style>

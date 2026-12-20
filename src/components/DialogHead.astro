@@ -1,0 +1,38 @@
+---
+interface Props {
+  closeLabel: string
+}
+---
+
+<div class="dialog-head">
+  <slot />
+  <form method="dialog">
+    <button type="submit" aria-label={Astro.props.closeLabel}><kbd>Esc</kbd></button>
+  </form>
+</div>
+
+<style>
+  .dialog-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--line);
+  }
+  form { margin-left: auto; }
+  button {
+    display: block;
+    padding: 2px 8px;
+    font: 12px/1.6 var(--mono);
+    color: var(--ink-faint);
+    border: 1px solid var(--hairline);
+  }
+  kbd { font: inherit; }
+  button:hover {
+    color: var(--optic);
+    border-color: currentColor;
+  }
+</style>

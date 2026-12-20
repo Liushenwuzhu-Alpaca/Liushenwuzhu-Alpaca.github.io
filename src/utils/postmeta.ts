@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 
 /**
  * Determine a post's growth stage based on its publication and update dates.
@@ -34,7 +34,7 @@ export function getGrowthStage(post: { published: Date, updated?: Date }): { sta
  */
 export function getRevisionCount(contentPath: string): number | null {
   try {
-    const stdout = execSync(`git log --follow --format=%H -- "${contentPath}"`, {
+    const stdout = execFileSync('git', ['log', '--follow', '--format=%H', '--', contentPath], {
       encoding: 'utf-8',
       stdio: 'pipe',
       timeout: 10_000,

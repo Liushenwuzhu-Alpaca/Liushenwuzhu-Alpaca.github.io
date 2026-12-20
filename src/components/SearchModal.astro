@@ -1,4 +1,6 @@
 ---
+import DialogHead from '@/components/DialogHead.astro'
+import ApertureMark from '@/components/icons/ApertureMark.astro'
 import { base } from '@/config'
 
 // 弹窗和独立搜索页共用一份 PagefindUI 资源。
@@ -8,27 +10,22 @@ const bundlePath = `${base}/pagefind/`
 <!-- 站内搜索弹窗：原生 dialog；transition:persist 让软导航后保留已加载的检索界面与结果 -->
 <dialog
   id="search-modal"
-  class="search-modal"
+  class="search-modal glass-dialog"
   aria-label="站内搜索"
   data-bundle={bundlePath}
   data-pagefind-ignore
   transition:persist="search-modal"
 >
   <div class="sm-inner">
-    <div class="sm-head">
+    <DialogHead closeLabel="关闭搜索">
       <svg class="sm-mark" width="22" height="22" viewBox="-13 -13 26 26" aria-hidden="true">
         <circle r="12" fill="none" stroke="currentColor" />
         <circle r="8" fill="none" stroke="currentColor" stroke-width=".8" />
         <circle r="4" fill="none" stroke="currentColor" stroke-width=".6" />
         <circle r="1.6" fill="currentColor" />
       </svg>
-      <span class="kicker">Search</span>
-      <form method="dialog" class="sm-close-form">
-        <button class="sm-close" type="submit" aria-label="关闭搜索">
-          <kbd aria-hidden="true">Esc</kbd>
-        </button>
-      </form>
-    </div>
+      <span class="sm-kicker">Search</span>
+    </DialogHead>
     <input
       class="pagefind-ui__search-input"
       type="text"
@@ -38,6 +35,7 @@ const bundlePath = `${base}/pagefind/`
       enterkeyhint="search"
     />
     <div id="search-modal-ui" class="sm-ui"></div>
+    <div class="sm-empty"><ApertureMark /></div>
     <p class="sm-status" role="status" hidden></p>
   </div>
 </dialog>
@@ -185,7 +183,7 @@ async function initUI() {
     showSubResults: true,
     showImages: false,
     resetStyles: false,
-    translations: { placeholder: pending.placeholder },
+    translations: { placeholder: pending.placeholder, zero_results: '没有找到相关文章。' },
   }])
   // PagefindUI 同步挂载。保留早输内容和光标，不抢回用户已移到关闭按钮的焦点。
   input = container.querySelector<HTMLInputElement>('.pagefind-ui__search-input')!
@@ -298,26 +296,15 @@ document.addEventListener('astro:before-preparation', closeSearch)
 <style is:global>
   .search-modal {
     --pagefind-ui-scale: 0.8;
-    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-primary: var(--line);
     --pagefind-ui-text: var(--ink);
-    --pagefind-ui-background: var(--paper-card);
+    --pagefind-ui-background: var(--paper);
     --pagefind-ui-border: var(--hairline);
     --pagefind-ui-tag: var(--code-bg);
     --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: 3px;
-    --pagefind-ui-font: var(--serif);
-
-    width: min(640px, calc(100vw - 32px));
-    max-width: none;
-    max-height: min(76vh, 680px);
-    margin: 12vh auto auto;
-    padding: 0;
+    --pagefind-ui-border-radius: 0px;
+    --pagefind-ui-font: var(--sans);
     overflow: hidden;
-    color: var(--ink);
-    background: var(--paper-card);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-2);
   }
 
   .search-modal[open] {
@@ -326,11 +313,6 @@ document.addEventListener('astro:before-preparation', closeSearch)
     animation: sm-in 180ms ease-out;
   }
 
-  /* ::backdrop 在旧浏览器不继承自定义属性，给出 brass 兜底 */
-  .search-modal::backdrop {
-    background: color-mix(in oklab, var(--paper, #f2ece0) 80%, transparent);
-    backdrop-filter: blur(6px);
-  }
 
   .search-modal .sm-inner {
     display: flex;
@@ -338,49 +320,23 @@ document.addEventListener('astro:before-preparation', closeSearch)
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    padding: 16px 24px 8px;
+    padding: 20px 22px 22px;
   }
 
-  .search-modal .sm-head {
-    display: flex;
-    flex: none;
-    gap: 10px;
-    align-items: center;
+  .sm-kicker {
+    font: 0.84rem var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
   }
 
-  .search-modal .sm-mark {
-    flex: none;
-    color: var(--line);
+  .sm-empty { display: none; }
+  .sm-ui:has(.pagefind-ui__results:empty) .pagefind-ui__message {
+    text-align: center;
   }
-
-  .search-modal .sm-close-form {
-    margin-left: auto;
-  }
-
-  .search-modal .sm-close {
-    display: flex;
-    align-items: center;
-    padding: 2px;
-    color: var(--ink-faint);
-    cursor: pointer;
-    background: none;
-    border: 0;
-    transition: color 200ms ease-out;
-  }
-
-  .search-modal .sm-close:hover,
-  .search-modal .sm-close:focus-visible {
-    color: var(--accent);
-  }
-
-  .search-modal kbd {
-    padding: 0 5px;
-    font-family: var(--mono);
-    font-size: 11px;
-    line-height: 1.6;
-    color: inherit;
-    border: 1px solid var(--hairline);
-    border-radius: 3px;
+  .sm-ui:has(.pagefind-ui__results:empty):not(:has(.pagefind-ui__drawer[hidden])) + .sm-empty {
+    display: grid;
+    place-items: center;
+    padding: 12px 0;
   }
 
   .search-modal .sm-status {
@@ -410,31 +366,27 @@ document.addEventListener('astro:before-preparation', closeSearch)
     flex: none;
     box-sizing: border-box;
     height: 48px;
-    padding: 12px 64px 12px 30px !important;
-    font-size: 19px !important;
-    font-weight: 500;
-    line-height: 24px;
-    border-bottom-color: var(--hairline) !important;
+    padding: 11px 64px 11px 14px !important;
+    font: 1rem/24px var(--sans) !important;
+    background: var(--paper) !important;
+    border: 1px solid var(--hairline) !important;
   }
 
   #search-modal .pagefind-ui__search-input:focus {
-    border-bottom-color: var(--line) !important;
+    border-color: var(--optic) !important;
+    box-shadow: none;
   }
 
-  /* PagefindUI 的放大镜图标（14.4px）：在 48px 高的输入框内垂直居中 */
   #search-modal .pagefind-ui__form::before {
-    top: 17px;
-    left: 2px;
-    background-color: var(--line);
-    opacity: 1;
+    display: none;
   }
 
   #search-modal .pagefind-ui__search-clear {
     top: 5px;
-    right: 0;
+    right: 4px;
     height: 38px;
     font-size: 13px;
-    background: var(--paper-card) !important;
+    background: var(--paper) !important;
   }
 
   #search-modal .pagefind-ui__drawer {
@@ -459,7 +411,12 @@ document.addEventListener('astro:before-preparation', closeSearch)
   /* 结果行：参照全局 .list 行，标题 + 摘要 */
   #search-modal .pagefind-ui__result {
     gap: 0;
-    padding: 14px 0 16px;
+    padding: 14px 10px 16px;
+    overflow-wrap: anywhere;
+  }
+
+  #search-modal .pagefind-ui__result:hover {
+    background: var(--optic-soft);
   }
 
   #search-modal .pagefind-ui__result:first-of-type {
@@ -533,12 +490,6 @@ document.addEventListener('astro:before-preparation', closeSearch)
     border-color: var(--line);
   }
 
-  /* 弹窗打开时锁定页面滚动 */
-  html:has(.search-modal[open]),
-  body:has(.search-modal[open]) {
-    overflow: hidden;
-  }
-
   @keyframes sm-in {
     from {
       opacity: 0;
@@ -563,7 +514,7 @@ document.addEventListener('astro:before-preparation', closeSearch)
     }
 
     .search-modal .sm-inner {
-      padding: 14px 16px 6px;
+      padding: 14px 16px;
     }
   }
 </style>

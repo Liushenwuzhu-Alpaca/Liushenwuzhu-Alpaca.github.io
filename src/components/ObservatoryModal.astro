@@ -1,0 +1,115 @@
+---
+import DialogHead from '@/components/DialogHead.astro'
+import { base } from '@/config'
+
+const plates = [
+  { mode: 'dark', name: 'night', label: '夜' },
+  { mode: 'light', name: 'day', label: '昼' },
+]
+---
+
+<dialog
+  id="observatory-modal"
+  class="glass-dialog"
+  aria-labelledby="observatory-title"
+  data-pagefind-ignore
+  transition:persist="observatory-modal"
+>
+  <div class="album">
+    <DialogHead closeLabel="关闭图鉴">
+      <h2 id="observatory-title">溯星 · 梅琉</h2>
+    </DialogHead>
+    <div class="plates">
+      {plates.map(({ mode, name, label }) => (
+        <button type="button" data-theme-choice={mode} aria-pressed="false">
+          <span class="plate-frame">
+            <img src={`${base}/images/observatory/plate-${name}.webp`} loading="lazy" alt="" width="768" height="768" />
+          </span>
+          <span class="caption">{label}</span>
+        </button>
+      ))}
+    </div>
+    <p aria-label="愿四周归于寂静，在夜色里专注而安然地仰望星辰之梦">lLYNkAkE Ameryu_lyuma ess olo/.</p>
+  </div>
+</dialog>
+
+<script>
+const observatory = document.querySelector<HTMLDialogElement>('#observatory-modal')!
+document.addEventListener('open-observatory-modal', () => observatory.showModal())
+document.addEventListener('astro:before-preparation', () => observatory.close())
+observatory.addEventListener('click', (event) => {
+  if (event.target === observatory)
+    observatory.close()
+})
+</script>
+
+<style>
+  dialog { --dialog-width: 740px; }
+  .album { padding: clamp(14px, 3vw, 22px); }
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.04em;
+  }
+  .plates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 2vw, 16px);
+  }
+  button {
+    padding: clamp(8px, 2vw, 16px);
+    border: 1px solid var(--hairline);
+    color: var(--ink-soft);
+    background: var(--paper);
+    transition: border-color 180ms var(--ease-out);
+  }
+  button:hover, button[aria-pressed="true"] {
+    border-color: var(--optic);
+    color: var(--line);
+  }
+  .plate-frame {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-deep);
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.06);
+  }
+  .caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 4px 0;
+    font-size: 0.96rem;
+  }
+  .caption::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--line-strong);
+    transform: rotate(45deg);
+  }
+  [aria-pressed="true"] .caption::after {
+    border-color: var(--optic);
+    background: var(--optic);
+  }
+  p {
+    margin: 16px 0 0;
+    border-top: 1px solid var(--hairline);
+    padding-top: 14px;
+    text-align: center;
+    font: 1.16rem/1.4 "Hymmnos", var(--serif);
+    color: var(--glyph);
+    letter-spacing: 0.09em;
+  }
+  @media (max-width: 480px) {
+    p { letter-spacing: 0.03em; }
+  }
+</style>

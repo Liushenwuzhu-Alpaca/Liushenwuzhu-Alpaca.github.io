@@ -11,60 +11,73 @@ interface Props {
 
 const { series, currentId, lang } = Astro.props
 const result = await getSeriesPosts(currentId, lang)
-// Render nothing when series has fewer than 2 posts
-if (!result || result.posts.length < 2) {
+if (!result) {
   return
 }
 const { posts } = result
 ---
 
-<section>
-  <h3 class="series-title">系列 · {series}</h3>
-  <div class="rows">
-    {posts.map((post) => {
+<section class="post-after-section" data-pagefind-ignore>
+  <h2 class="post-after-title">系列 · {series}</h2>
+  <ol class="series-list">
+    {posts.map((post, i) => {
       const slug = post.data.abbrlink || post.id.replace(/\.(md|mdx)$/, '')
-      const index = String(posts.indexOf(post) + 1).padStart(2, '0')
-      if (post.isCurrent) {
-        return (
-          <div class="row current">
-            <span class="date"><span class="index">{index}.</span></span>
-            <h3>{post.data.title}</h3>
-          </div>
-        )
-      }
+      const index = String(i + 1).padStart(2, '0')
       return (
-        <a class="row" href={getPostPath(slug, lang)}>
-          <span class="date"><span class="index">{index}.</span></span>
-          <h3><span class="u">{post.data.title}</span></h3>
-        </a>
+        <li>
+          {post.isCurrent
+? (
+            <span class="series-item" aria-current="page">
+              <span class="index">{index}.</span>
+              <span>{post.data.title}</span>
+            </span>
+          )
+: (
+            <a class="series-item" href={getPostPath(slug, lang)}>
+              <span class="index">{index}.</span>
+              <span>{post.data.title}</span>
+            </a>
+          )}
+        </li>
       )
     })}
-  </div>
+  </ol>
 </section>
 
 <style>
-  .series-title {
-    font-family: var(--mono);
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.15em;
-    color: var(--accent);
-    margin-bottom: 8px;
+  .series-list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .series-item {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 10px;
+    border-left: 2px solid transparent;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+  }
+  a.series-item:hover {
+    color: var(--ink);
+    background: var(--paper-card);
+    border-left-color: var(--optic);
+  }
+  .series-item[aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+    border-left-color: var(--line);
+    background: color-mix(in srgb, var(--paper-card) 70%, transparent);
   }
   .index {
     font-family: var(--mono);
-    font-size: 12px;
-    color: var(--secondary);
+    font-size: 0.875rem;
+    color: var(--ink-faint);
     font-variant-numeric: tabular-nums;
-  }
-  .row.current {
-    opacity: 0.6;
-    cursor: default;
-  }
-  .row.current h3 {
-    font-weight: 700;
-  }
-  .rows .row:only-child {
-    border-bottom: none;
   }
 </style>

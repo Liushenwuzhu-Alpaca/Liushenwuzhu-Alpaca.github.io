@@ -59,11 +59,9 @@ document.addEventListener('astro:before-swap', cleanup)
 </script>
 
 <style is:global>
-  /* 贴在页头底边的铜色细线，宽度随阅读进度变化；层级低于页头（z-index 5）及其下拉菜单。
-     页头 62px + 1px 底边，细线紧贴底边下方，避免被半透明页头盖住一半 */
   .reading-progress {
     position: fixed;
-    top: 63px;
+    top: var(--masthead-height);
     left: 0;
     width: 100%;
     height: 2px;
@@ -72,10 +70,5 @@ document.addEventListener('astro:before-swap', cleanup)
     transform: scaleX(0);
     z-index: 4;
     pointer-events: none;
-  }
-  @media (max-width: 760px) {
-    .reading-progress {
-      top: 56px;
-    }
   }
 </style>

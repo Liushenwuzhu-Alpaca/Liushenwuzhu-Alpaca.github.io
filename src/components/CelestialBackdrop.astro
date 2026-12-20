@@ -1,0 +1,68 @@
+<div class="sky" aria-hidden="true" transition:persist="celestial-bg">
+  <canvas id="celestial-canvas"></canvas>
+</div>
+
+<script>
+const sky = document.querySelector<HTMLCanvasElement>('#celestial-canvas')!
+
+// 经纬弧和星位只在尺寸或配色改变时重算；明暗呼吸交给合成层。
+function drawSky() {
+  const ctx = sky.getContext('2d')
+  if (!ctx)
+    return
+  const { clientWidth: width, clientHeight: height } = sky
+  const scale = Math.min(window.devicePixelRatio, 2)
+  sky.width = Math.round(width * scale)
+  sky.height = Math.round(height * scale)
+  ctx.scale(scale, scale)
+  const style = getComputedStyle(sky)
+  const line = style.getPropertyValue('--line')
+  const optic = style.getPropertyValue('--optic')
+  ctx.strokeStyle = line
+  ctx.globalAlpha = 0.065
+  for (const radius of [0.42, 0.64]) {
+    ctx.beginPath()
+    ctx.arc(width * 0.86, height * 0.16, Math.max(width, height) * radius, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+  const brightness = document.documentElement.classList.contains('dark') ? 1 : 0.45
+  const count = Math.min(90, Math.floor(width * height / 17000))
+  for (let i = 1; i <= count; i++) {
+    const x = Math.abs(Math.sin(i * 127.1) * 43758.5453 % 1) * width
+    const y = Math.abs(Math.sin(i * 269.5) * 19283.1234 % 1) * height
+    ctx.fillStyle = i % 5 === 0 ? optic : line
+    ctx.globalAlpha = brightness * (0.22 + (i % 7) * 0.065)
+    ctx.beginPath()
+    ctx.arc(x, y, i % 7 === 0 ? 1.55 : i % 3 === 0 ? 1.05 : 0.72, 0, Math.PI * 2)
+    ctx.fill()
+  }
+}
+
+new ResizeObserver(drawSky).observe(sky)
+document.addEventListener('theme-changed', drawSky)
+</script>
+
+<style>
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(113.5deg, transparent 44%, var(--optic-soft) 44.15%, transparent 53%, color-mix(in srgb, var(--line) 6%, transparent) 53.15%, transparent 66%),
+      radial-gradient(circle 62vmax at 76% 24%, color-mix(in srgb, var(--optic) 6%, transparent), color-mix(in srgb, var(--line) 4%, transparent) 42%, transparent);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.reduce-motion)) canvas {
+      animation: starlight 5s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes starlight {
+    from { opacity: 0.62; }
+    to { opacity: 1; }
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 import PageHead from '@/components/PageHead.astro'
-import { allLocales } from '@/config'
+import { allLocales, themeConfig } from '@/config'
 import { projects as fallbackProjects } from '@/data/projects'
 import { getLangRouteParam } from '@/i18n/lang'
 import Layout from '@/layouts/Layout.astro'
@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 }
 
 
-const repos = await getPublicRepos('Liushenwuzhu-Alpaca')
+const repos = await getPublicRepos(themeConfig.site.author)
 const projects = repos
   ? repos.map(repo => ({
       name: repo.name,

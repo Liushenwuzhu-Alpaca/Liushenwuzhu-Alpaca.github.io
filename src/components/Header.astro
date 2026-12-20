@@ -36,12 +36,12 @@ function isActive(href: string) {
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href={getLocalizedPath('/')}>
+    <a class="brand" href={getLocalizedPath('/')} aria-label="Liushenwuzhu-Alpaca">
       <svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true">
         <circle r="12" fill="none" stroke="currentColor" />
         <circle r="8" fill="none" stroke="currentColor" stroke-width=".8" />
         <circle r="4" fill="none" stroke="currentColor" stroke-width=".6" />
-        <circle r="1.6" fill="currentColor" />
+        <circle r="1.6" fill="var(--optic)" />
         <path d="M0-12V-15M0 12V15M-12 0H-15M12 0H15" stroke="currentColor" />
       </svg>
       <span>Liushenwuzhu-Alpaca</span>
@@ -71,17 +71,17 @@ function isActive(href: string) {
   .top {
     position: sticky;
     top: 0;
-    z-index: 5;
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
-    backdrop-filter: blur(6px);
+    z-index: 30;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--hairline);
   }
 
   .top .wrap {
     display: flex;
     align-items: center;
-    gap: 28px;
-    height: 62px;
+    gap: 20px;
+    height: calc(var(--masthead-height) - 1px);
   }
 
   .brand {
@@ -100,6 +100,11 @@ function isActive(href: string) {
   .brand svg {
     flex: none;
     color: var(--line);
+    transition: transform 420ms var(--ease-snap);
+  }
+
+  .brand:hover svg {
+    transform: rotate(45deg);
   }
 
   .nav {
@@ -107,7 +112,7 @@ function isActive(href: string) {
     gap: 22px;
     min-width: 0;
     margin-left: auto;
-    /* 上下留白给当前项小圆环，避免被 overflow 裁掉 */
+    font-family: var(--sans);
     padding: 4px 0;
     color: var(--ink-soft);
     font-size: 15px;
@@ -132,7 +137,6 @@ function isActive(href: string) {
     color: var(--ink);
   }
 
-  /* 当前项：标签下方的小圆环 */
   .nav a[aria-current='page']::after {
     position: absolute;
     left: 50%;
@@ -141,11 +145,11 @@ function isActive(href: string) {
     height: 5px;
     margin-left: -2.5px;
     content: '';
-    border: 1px solid var(--line);
-    border-radius: 50%;
+    border: 1px solid var(--optic);
+    transform: rotate(45deg);
   }
 
-  /* 搜索项右侧的「/」键位提示：绝对定位，不影响当前项小圆环的居中 */
+  /* 绝对定位避免快捷键提示影响当前项菱形的居中。 */
   .nav a.nav-search {
     margin-right: 22px;
   }
@@ -161,7 +165,6 @@ function isActive(href: string) {
     line-height: 1.5;
     color: var(--ink-faint);
     border: 1px solid var(--hairline);
-    border-radius: 3px;
     transform: translateY(-50%);
   }
 
@@ -172,11 +175,10 @@ function isActive(href: string) {
     align-items: center;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 820px) {
     .top .wrap {
-      gap: 14px;
-      /* 总高 56px：含 1px 底边 */
-      height: 55px;
+      gap: clamp(6px, 3vw, 14px);
+      padding-inline: clamp(10px, 4vw, 20px);
     }
 
     .brand span {
@@ -184,8 +186,8 @@ function isActive(href: string) {
     }
 
     .nav {
-      gap: 16px;
-      font-size: 14px;
+      gap: clamp(4px, 8vw - 21px, 16px);
+      font-size: clamp(13px, 3.6vw, 14px);
     }
 
     .nav a.nav-search {
