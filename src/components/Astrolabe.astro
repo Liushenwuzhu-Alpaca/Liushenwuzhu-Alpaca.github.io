@@ -3,17 +3,26 @@ import HymmnosM from '@/components/icons/HymmnosM.astro'
 import { base } from '@/config'
 
 // 盘面以正上方为 0°，顺时针递增。
-function xy(radius: number, angle: number) {
+function xy(radius: number, angle: number, cx = 0, cy = 0) {
   const rad = angle * Math.PI / 180
-  return `${(radius * Math.sin(rad)).toFixed(1)},${(-radius * Math.cos(rad)).toFixed(1)}`
+  return `${(cx + radius * Math.sin(rad)).toFixed(1)},${(cy - radius * Math.cos(rad)).toFixed(1)}`
 }
 
-let ticks = ''
+// 细密光学分度：2° 细刻与 10° 中刻分层输出，30° 主刻改为实体楔形针脚
+let fineTicks = ''
+let midTicks = ''
 for (let angle = 0; angle < 360; angle += 2) {
-  const length = angle % 30 === 0 ? 18 : angle % 10 === 0 ? 11 : 5
-  ticks += `M${xy(306, angle)}L${xy(306 - length, angle)}`
+  if (angle % 30 === 0)
+    continue
+  if (angle % 10 === 0) {
+    midTicks += `M${xy(305, angle)}L${xy(293, angle)}`
+  }
+  else {
+    fineTicks += `M${xy(305, angle)}L${xy(299.5, angle)}`
+  }
 }
 
+// 反旋方波齿圈（48 齿）
 const tooth = 360 / 48
 let gear = 'M0,-216'
 for (let angle = 0; angle < 360; angle += tooth) {
@@ -22,85 +31,298 @@ for (let angle = 0; angle < 360; angle += tooth) {
   gear += `A216 216 0 0 1 ${xy(216, mid)}L${xy(208, mid)}A208 208 0 0 1 ${xy(208, end)}L${xy(216, end)}`
 }
 
+// 偏心黄道环（Rete）：圆心微偏 (0, -20)，外径 182 / 内径 166，完整嵌在中环 [138, 204] 内
+const eclipticCy = -20
+const eclipticOuter = 182
+const eclipticInner = 166
+let eclipticDivs = ''
+for (let i = 0; i < 12; i++) {
+  const angle = i * 30
+  eclipticDivs += `M${xy(eclipticInner, angle, 0, eclipticCy)}L${xy(eclipticOuter, angle, 0, eclipticCy)}`
+}
+
+// 偏心黄道环上的 4 枚锋利星针指针（Star Pointers）
+const starPointers = [
+  { angle: 36, inward: true },
+  { angle: 146, inward: false },
+  { angle: 214, inward: false },
+  { angle: 324, inward: true },
+]
+
+// 内镜深空微星尘点（仅作空间纵深点缀，极克制）
+const lensDust = [
+  { x: -98, y: -56, r: 1.05, o: 0.42 },
+  { x: 92, y: -64, r: 0.9, o: 0.36 },
+  { x: 104, y: 42, r: 1.1, o: 0.44 },
+  { x: -86, y: 78, r: 0.95, o: 0.38 },
+  { x: -46, y: -108, r: 0.85, o: 0.34 },
+  { x: 56, y: 102, r: 1.0, o: 0.4 },
+  { x: -112, y: 22, r: 0.8, o: 0.32 },
+  { x: 74, y: -96, r: 1.15, o: 0.45 },
+]
+
 const hiddenAngle = 352
 ---
 
-<svg class="astrolabe" viewBox="-330 -330 660 660" role="group" aria-label="在暗夜之中，孕育一颗希望的小小种子">
+<svg class="astrolabe" viewBox="-344 -344 688 688" role="group" aria-label="在暗夜之中，孕育一颗希望的小小种子">
   <defs>
     <path id="astrolabe-ring" d="M0 -248A248 248 0 1 1 -0.01 -248" />
-    <radialGradient id="astrolabe-prism-halo">
-      <stop offset="0%" stop-color="var(--optic)" stop-opacity="0.16" />
-      <stop offset="56%" stop-color="var(--line)" stop-opacity="0.06" />
+
+    <!-- 底层环境光晕：让星盘与背景 113.5° 光柱自然交融 -->
+    <radialGradient id="astrolabe-ambient-aura">
+      <stop offset="0%" stop-color="var(--optic)" stop-opacity="var(--dial-aura-core)" />
+      <stop offset="46%" stop-color="var(--line)" stop-opacity="var(--dial-aura-mid)" />
+      <stop offset="82%" stop-color="var(--line)" stop-opacity="0.02" />
       <stop offset="100%" stop-color="var(--line)" stop-opacity="0" />
     </radialGradient>
-    <clipPath id="aperture-clip">
-      <circle r="138" />
-    </clipPath>
+
+    <!-- 表圈金属拉丝渐变与斜切外缘高光 -->
+    <linearGradient id="bezel-metal-grad" x1="14%" y1="6%" x2="86%" y2="94%">
+      <stop offset="0%" stop-color="var(--optic)" stop-opacity="0.72" />
+      <stop offset="28%" stop-color="var(--line)" stop-opacity="0.52" />
+      <stop offset="54%" stop-color="var(--line-strong)" stop-opacity="0.18" />
+      <stop offset="80%" stop-color="var(--line)" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="var(--optic)" stop-opacity="0.46" />
+    </linearGradient>
+    <linearGradient id="bezel-rim-grad" x1="10%" y1="8%" x2="90%" y2="92%">
+      <stop offset="0%" stop-color="var(--optic)" stop-opacity="0.92" />
+      <stop offset="32%" stop-color="var(--line)" stop-opacity="0.95" />
+      <stop offset="68%" stop-color="var(--line-strong)" stop-opacity="0.78" />
+      <stop offset="100%" stop-color="var(--line)" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="ecliptic-band-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="var(--optic)" stop-opacity="0.48" />
+      <stop offset="45%" stop-color="var(--line)" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="var(--line-strong)" stop-opacity="0.14" />
+    </linearGradient>
+
+    <!-- 水晶内镜底池与弧面反光 -->
+    <radialGradient id="lens-well-grad" cx="44%" cy="38%" r="64%">
+      <stop offset="0%" stop-color="var(--optic)" stop-opacity="var(--dial-well-optic)" />
+      <stop offset="48%" stop-color="var(--paper-deep)" stop-opacity="var(--dial-well-mid)" />
+      <stop offset="86%" stop-color="var(--dial-well-edge)" stop-opacity="var(--dial-well-edge-o)" />
+      <stop offset="100%" stop-color="var(--dial-well-rim)" stop-opacity="var(--dial-well-rim-o)" />
+    </radialGradient>
+    <linearGradient id="lens-glass-glint" x1="8%" y1="0%" x2="72%" y2="88%">
+      <stop offset="0%" stop-color="var(--dial-glint-color)" stop-opacity="var(--dial-glint-hi)" />
+      <stop offset="34%" stop-color="var(--optic)" stop-opacity="var(--dial-glint-mid)" />
+      <stop offset="56%" stop-color="var(--dial-glint-color)" stop-opacity="0" />
+      <stop offset="100%" stop-color="var(--line)" stop-opacity="0.06" />
+    </linearGradient>
     <radialGradient id="aperture-rim-vignette">
-      <stop offset="72%" stop-color="var(--paper)" stop-opacity="0" />
-      <stop offset="100%" stop-color="var(--paper)" stop-opacity="0.44" />
+      <stop offset="66%" stop-color="var(--paper)" stop-opacity="0" />
+      <stop offset="92%" stop-color="var(--paper)" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="var(--paper)" stop-opacity="0.56" />
     </radialGradient>
     <linearGradient id="lens-ink-grad" x1="12%" y1="92%" x2="88%" y2="8%">
       <stop offset="0%" stop-color="var(--line)" />
-      <stop offset="65%" stop-color="var(--line)" />
+      <stop offset="58%" stop-color="var(--line)" />
       <stop offset="100%" stop-color="var(--optic)" />
     </linearGradient>
+    <linearGradient id="lens-chromatic-rim" x1="0%" y1="15%" x2="100%" y2="85%">
+      <stop offset="0%" stop-color="var(--optic)" stop-opacity="0.92" />
+      <stop offset="48%" stop-color="var(--line)" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="var(--line)" stop-opacity="0.88" />
+    </linearGradient>
+
+    <clipPath id="mid-plate-clip">
+      <circle r="204" />
+    </clipPath>
+    <clipPath id="aperture-clip">
+      <circle r="138" />
+    </clipPath>
     <mask id="mask-g2" maskUnits="userSpaceOnUse" x="-134" y="-134" width="268" height="268" style="mask-type:alpha">
       <image href={`${base}/images/observatory/lens-g2-mask.webp`} x="-134" y="-134" width="268" height="268" />
     </mask>
+
+    <!-- 文章星点模板：默认精致双层菱星，锁定时展开同心光学瞄准环 -->
     <a class="star-node">
-      <circle r="16" fill="transparent" />
-      <path d="M0 -5L5 0L0 5L-5 0Z" fill="var(--paper)" stroke="var(--optic)" stroke-width="1.35" />
+      <circle class="star-hit" r="16" fill="transparent" />
+      <circle class="star-reticle" r="11" fill="none" stroke="var(--optic)" stroke-width="1.05" stroke-dasharray="4 3" />
+      <path class="star-diamond" d="M0 -6.2L5.6 0L0 6.2L-5.6 0Z" fill="var(--paper)" stroke="var(--optic)" stroke-width="1.4" />
+      <circle class="star-core" r="1.75" fill="var(--optic)" />
     </a>
   </defs>
 
   <g aria-hidden="true" pointer-events="none">
-    <g fill="none" stroke="var(--line-strong)">
-      <circle r="312" stroke-width="1.4" />
-      <circle r="306" stroke="var(--hairline)" stroke-width="0.7" />
-      <circle r="288" stroke="var(--hairline)" stroke-width="0.75" />
-      <circle r="264" stroke-width="0.85" stroke-dasharray="2 4" />
-      <circle r="230" stroke="var(--hairline)" stroke-width="0.75" />
-      <circle r="196" stroke-width="0.9" />
-      <circle r="150" stroke="var(--hairline)" stroke-width="0.75" />
-      <path d={ticks} stroke-width="0.75" />
+    <!-- 0. 大气棱镜晕 -->
+    <circle r="334" fill="url(#astrolabe-ambient-aura)" />
+
+    <!-- 1. 实体金属外环表圈（Bezel）与双阶刻度 -->
+    <circle r="310" fill="none" stroke="url(#bezel-metal-grad)" stroke-width="10.5" opacity="var(--dial-bezel-o)" />
+    <g fill="none">
+      <circle r="315.5" stroke="url(#bezel-rim-grad)" stroke-width="1.85" />
+      <circle r="305" stroke="var(--line-strong)" stroke-width="1.05" />
+      <circle r="292.5" stroke="var(--hairline)" stroke-width="0.65" stroke-dasharray="1 4" />
+      <circle r="288" stroke="var(--line-strong)" stroke-width="0.95" />
+      <path d={fineTicks} stroke="var(--hairline)" stroke-width="0.75" />
+      <path d={midTicks} stroke="var(--line-strong)" stroke-width="1.05" />
     </g>
+
+    <!-- 12 枚实体楔形主刻度针脚（四正方位加长并嵌光学点） -->
+    <g>
+      {Array.from({ length: 12 }, (_, i) => {
+        const isCardinal = i % 3 === 0
+        return (
+          <g transform={`rotate(${i * 30})`}>
+            <path
+              d={isCardinal ? 'M-2.2 -305L2.2 -305L0 -283Z' : 'M-1.6 -305L1.6 -305L0 -289Z'}
+              fill="var(--line)"
+              opacity={isCardinal ? '0.95' : '0.78'}
+            />
+            {isCardinal && (
+              <circle cx="0" cy="-298.5" r="1.45" fill="var(--optic)" />
+            )}
+          </g>
+        )
+      })}
+    </g>
+
+    <!-- 四向 Art Deco 定位锚耳（夹在 0/90/180/270 数字两翼，绝不遮挡文字）与天顶微冠 -->
+    <g fill="none">
+      {[0, 90, 180, 270].map(angle => (
+        <g transform={`rotate(${angle})`}>
+          <path d="M-36 -315.5L-31 -321.5L-16 -321.5L-13 -315.5" stroke="var(--line)" stroke-width="1.25" opacity="0.86" />
+          <path d="M13 -315.5L16 -321.5L31 -321.5L36 -315.5" stroke="var(--line)" stroke-width="1.25" opacity="0.86" />
+          <path d="M-28 -318.5H-18M18 -318.5H28" stroke="var(--optic)" stroke-width="0.9" opacity="0.72" />
+        </g>
+      ))}
+      <!-- 0° 天顶微冠棱镜点（镶入表圈 12 点位，与外部 0 数字保持清晰呼吸） -->
+      <path d="M0 -306.2L3.6 -310.2L0 -314.2L-3.6 -310.2Z" fill="var(--optic)" stroke="var(--paper)" stroke-width="0.7" />
+    </g>
+
+    <!-- 方位角数字 -->
     <g class="degrees" fill="var(--ink-faint)" text-anchor="middle" dominant-baseline="central">
       {Array.from({ length: 12 }, (_, i) => (
-        <text y="-322" transform={`rotate(${i * 30})`}>{i * 30}</text>
-      ))}
-    </g>
-    <g class="spin">
-      <text style="font-family:Hymmnos;font-size:21px;letter-spacing:0.07em" fill="var(--glyph)" opacity="0.94">
-        <textPath href="#astrolabe-ring" textLength="1540" lengthAdjust="spacing">Wee touwaka ra pomb anw titilia dornpica oz ieeya, ween gauto</textPath>
-      </text>
-    </g>
-    <g class="spin counter" fill="none">
-      <path d={gear} stroke="var(--hairline)" stroke-width="0.8" />
-      {[0, 120, 240].map(angle => (
-        <path d="M0 -150V-196" transform={`rotate(${angle})`} stroke="var(--line-strong)" stroke-width="0.9" />
+        <text y="-332" transform={`rotate(${i * 30})`}>{i * 30}</text>
       ))}
     </g>
 
-    <circle r="138" fill="var(--paper-deep)" opacity="0.62" />
-    <circle r="138" fill="url(#astrolabe-prism-halo)" />
+    <!-- 2. 塔语铭文凹槽轨道与顺旋塔语铭文 -->
+    <circle r="248" fill="none" stroke="var(--paper-deep)" stroke-width="34" opacity="var(--dial-trough-o)" />
+    <g fill="none">
+      <circle r="266" stroke="var(--line-strong)" stroke-width="0.95" stroke-dasharray="2 4.2" />
+      <circle r="230" stroke="var(--line-strong)" stroke-width="1.15" />
+      <circle r="226" stroke="var(--hairline)" stroke-width="0.65" />
+    </g>
+    <g class="spin">
+      <text style="font-family:Hymmnos;font-size:21px;letter-spacing:0.07em" fill="var(--glyph)" opacity="0.96">
+        <textPath href="#astrolabe-ring" textLength="1540" lengthAdjust="spacing">Wee touwaka ra pomb anw titilia dornpica oz ieeya, ween gauto</textPath>
+      </text>
+    </g>
+
+    <!-- 3. 反旋机械方波齿圈 -->
+    <g class="spin counter" fill="none">
+      <path d={gear} stroke="var(--line-strong)" stroke-width="1.05" opacity="0.64" />
+      <circle r="204.5" stroke="var(--hairline)" stroke-width="0.8" />
+      {[0, 120, 240].map(angle => (
+        <g transform={`rotate(${angle})`}>
+          <path d="M-2.2 -140V-204M2.2 -140V-204" stroke="var(--line-strong)" stroke-width="0.85" opacity="0.72" />
+          <path d="M0 -184L3.2 -178L0 -172L-3.2 -178Z" fill="var(--paper)" stroke="var(--line)" stroke-width="0.9" />
+        </g>
+      ))}
+    </g>
+
+    <!-- 4. 中环 [138, 204]：静态球面投影暗网（Almucantars）+ 慢旋偏心黄道环（Rete） -->
+    <g clip-path="url(#mid-plate-clip)">
+      <!-- 球面投影经纬底纹（极低不透明度，消除中环空带） -->
+      <g fill="none" stroke="var(--line-strong)" opacity="0.24">
+        <circle cx="0" cy="-76" r="184" stroke-width="0.8" />
+        <circle cx="0" cy="-118" r="164" stroke-width="0.7" stroke-dasharray="3 4" />
+        <circle cx="0" cy="86" r="188" stroke-width="0.8" />
+        <circle cx="-72" cy="0" r="168" stroke-width="0.65" stroke-dasharray="2 5" />
+        <circle cx="72" cy="0" r="168" stroke-width="0.65" stroke-dasharray="2 5" />
+        <line x1="-204" y1="0" x2="204" y2="0" stroke-width="0.7" />
+        <line x1="0" y1="-204" x2="0" y2="204" stroke-width="0.7" />
+        <line x1="-186" y1="81" x2="186" y2="-81" stroke-width="0.65" stroke-dasharray="4 4" />
+      </g>
+
+      <!-- 慢旋偏心黄道环（Rete）：190s 独立差速旋转，形成经典非对称机械咬合 -->
+      <g class="spin ecliptic">
+        <circle cx="0" cy={eclipticCy} r={(eclipticOuter + eclipticInner) / 2} fill="none" stroke="url(#ecliptic-band-grad)" stroke-width={eclipticOuter - eclipticInner} opacity="0.52" />
+        <circle cx="0" cy={eclipticCy} r={eclipticOuter} fill="none" stroke="var(--line)" stroke-width="1.3" opacity="0.78" />
+        <circle cx="0" cy={eclipticCy} r={eclipticInner} fill="none" stroke="var(--line-strong)" stroke-width="1.0" opacity="0.76" />
+        <path d={eclipticDivs} fill="none" stroke="var(--line-strong)" stroke-width="0.85" opacity="0.72" />
+        <!-- 四季点微棱晶 -->
+        {[0, 90, 180, 270].map(angle => (
+          <g transform={`translate(${xy((eclipticOuter + eclipticInner) / 2, angle, 0, eclipticCy)}) rotate(${angle})`}>
+            <path d="M0 -3.6L3.6 0L0 3.6L-3.6 0Z" fill="var(--optic)" opacity="0.85" />
+          </g>
+        ))}
+        <!-- 4 枚锋利星针指针（Star Pointers） -->
+        {starPointers.map(({ angle, inward }) => {
+          const baseR = inward ? eclipticInner : eclipticOuter
+          const dir = inward ? 1 : -1
+          return (
+            <g transform={`translate(${xy(baseR, angle, 0, eclipticCy)}) rotate(${angle})`}>
+              <path
+                d={`M-3.2 0 Q-0.6 ${dir * 6} 0 ${dir * 14.5} Q0.6 ${dir * 6} 3.2 0 Z`}
+                fill="var(--line)"
+                opacity="0.82"
+              />
+              <circle cx="0" cy={dir * 14.5} r="1.45" fill="var(--optic)" />
+            </g>
+          )
+        })}
+      </g>
+    </g>
+
+    <!-- 5. 蓝宝石水晶光学内镜（r=138） -->
+    <circle r="138" fill="var(--paper)" />
+    <circle r="138" fill="url(#lens-well-grad)" />
     <g clip-path="url(#aperture-clip)">
+      <!-- 内镜微刻度与深空星尘 -->
+      <circle r="118" fill="none" stroke="var(--hairline)" stroke-width="0.75" stroke-dasharray="1.2 4.8" />
+      <g fill="var(--optic)">
+        {lensDust.map(d => (
+          <circle cx={d.x} cy={d.y} r={d.r} opacity={d.o} />
+        ))}
+      </g>
+
+      <!-- 核心徽章与镜像侧颜切换层 -->
       <g class="lens-layer lens-layer--mc"><HymmnosM /></g>
       <g class="lens-layer lens-layer--g2">
         <rect x="-136" y="-136" width="272" height="272" fill="url(#lens-ink-grad)" mask="url(#mask-g2)" />
       </g>
+
+      <!-- 弧面蓝宝石表镜平滑月牙反光与暗角纵深 -->
+      <path d="M-142 -26 Q-12 -152 138 -52 Q4 -74 -142 -26 Z" fill="url(#lens-glass-glint)" />
       <circle r="138" fill="url(#aperture-rim-vignette)" />
     </g>
-    <circle r="138" fill="none" stroke="var(--line-strong)" stroke-width="1.2" />
-    <circle r="132" fill="none" stroke="var(--hairline)" stroke-width="0.7" />
-    <path d="M-138 0H-120M120 0H138M0 -138V-120M0 120V138" stroke="var(--line-strong)" stroke-width="0.9" />
 
-    <path id="hero-azimuth-arc" fill="none" stroke="var(--optic)" stroke-width="2.2" stroke-linecap="square" />
+    <!-- 内镜复合镜框（外倒角 + 棱镜色散防眩光圈 + 四向内指三角锚） -->
+    <g fill="none">
+      <circle r="142.5" stroke="var(--hairline)" stroke-width="0.75" />
+      <circle r="138" stroke="url(#bezel-rim-grad)" stroke-width="2.1" />
+      <circle r="133.5" stroke="url(#lens-chromatic-rim)" stroke-width="0.9" stroke-dasharray="22 7 4 7" />
+      <circle r="129.5" stroke="var(--hairline)" stroke-width="0.7" />
+    </g>
+    <g fill="var(--line)" opacity="0.9">
+      {[0, 90, 180, 270].map(angle => (
+        <path d="M-2.6 -138L2.6 -138L0 -126.5Z" transform={`rotate(${angle})`} />
+      ))}
+    </g>
+
+    <!-- 6. 方位扫弧与高定钟表镂空照准仪（Alidade） -->
+    <path id="hero-azimuth-arc" fill="none" stroke="var(--optic)" stroke-width="2.4" stroke-linecap="square" />
     <g id="hero-alidade" class="astrolabe-alidade-aim" transform="rotate(23.5)">
-      <path d="M0 -138V-288" stroke="var(--optic)" stroke-width="1.4" />
-      <path d="M0 138V276" stroke="var(--optic-line)" stroke-width="1.1" />
-      <path d="M0 -288L-5.5 -268H5.5ZM0 -138L-4 -147H4Z" fill="var(--optic)" />
-      <rect x="-5" y="256" width="10" height="18" fill="var(--paper)" stroke="var(--line-strong)" />
+      <!-- 镜框基座拱桥 -->
+      <path d="M-6.5 -138L0 -149L6.5 -138Z" fill="var(--paper)" stroke="var(--optic)" stroke-width="1.25" />
+      <!-- 双轨镂空针身 -->
+      <path d="M-2.3 -147V-239M2.3 -147V-239" stroke="var(--optic)" stroke-width="1.15" />
+      <path d="M-2.3 -257V-268M2.3 -257V-268" stroke="var(--optic)" stroke-width="1.15" />
+      <!-- 塔语环读数准星视窗（r=248） -->
+      <path d="M0 -257.5L8.2 -248L0 -238.5L-8.2 -248Z" fill="var(--paper)" fill-opacity="0.32" stroke="var(--optic)" stroke-width="1.25" />
+      <path d="M-11.5 -248H-5.5M5.5 -248H11.5" stroke="var(--line)" stroke-width="0.95" />
+      <!-- 双色切面矛尖 -->
+      <path d="M0 -291L-5.6 -268L0 -271.5Z" fill="var(--optic)" />
+      <path d="M0 -291L5.6 -268L0 -271.5Z" fill="var(--line)" />
+      <!-- 尾端光轴与双环镂空配重尾锤 -->
+      <path d="M0 138V249" stroke="var(--optic-line)" stroke-width="1.25" />
+      <path d="M-4.5 138L0 146L4.5 138Z" fill="var(--line-strong)" />
+      <circle cx="0" cy="260" r="10.5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.45" />
+      <circle cx="0" cy="260" r="5.2" fill="none" stroke="var(--optic)" stroke-width="1.15" />
+      <path d="M0 270.5V280" stroke="var(--line-strong)" stroke-width="1.2" />
     </g>
   </g>
 
@@ -117,7 +339,8 @@ const hiddenAngle = 352
     aria-controls="observatory-modal"
   >
     <circle r="22" fill="transparent" />
-    <path d="M0 -6.5Q1.2 -1.2 6.5 0Q1.2 1.2 0 6.5Q-1.2 1.2 -6.5 0Q-1.2 -1.2 0 -6.5Z" fill="var(--line)" />
+    <circle class="hidden-reticle" r="12" fill="none" stroke="var(--line)" stroke-width="0.95" stroke-dasharray="3 3" />
+    <path class="hidden-star" d="M0 -7.2Q1.3 -1.3 7.2 0Q1.3 1.3 0 7.2Q-1.3 1.3 -7.2 0Q-1.3 -1.3 0 -7.2Z" fill="var(--line)" />
   </g>
 </svg>
 
@@ -315,11 +538,42 @@ document.addEventListener('astro:before-swap', cleanupAstrolabe)
 
 <style>
   .astrolabe {
+    /* 白昼冰川水晶光学局部变量 */
+    --dial-aura-core: 0.08;
+    --dial-aura-mid: 0.05;
+    --dial-bezel-o: 0.24;
+    --dial-trough-o: 0.62;
+    --dial-well-optic: 0.14;
+    --dial-well-mid: 0.62;
+    --dial-well-edge: #D4E4F7;
+    --dial-well-edge-o: 0.86;
+    --dial-well-rim: #B5CEE9;
+    --dial-well-rim-o: 0.72;
+    --dial-glint-color: #FFFFFF;
+    --dial-glint-hi: 0.56;
+    --dial-glint-mid: 0.12;
+
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
     user-select: none;
+  }
+  :global(html.dark) .astrolabe {
+    /* 暗夜黑曜石深空光学局部变量 */
+    --dial-aura-core: 0.14;
+    --dial-aura-mid: 0.08;
+    --dial-bezel-o: 0.30;
+    --dial-trough-o: 0.72;
+    --dial-well-optic: 0.16;
+    --dial-well-mid: 0.84;
+    --dial-well-edge: #070D1B;
+    --dial-well-edge-o: 0.94;
+    --dial-well-rim: #03060E;
+    --dial-well-rim-o: 0.96;
+    --dial-glint-color: #E8F4FF;
+    --dial-glint-hi: 0.11;
+    --dial-glint-mid: 0.07;
   }
   .degrees {
     font: 11px var(--mono);
@@ -332,6 +586,9 @@ document.addEventListener('astro:before-swap', cleanupAstrolabe)
   .counter {
     animation-duration: 220s;
     animation-direction: reverse;
+  }
+  .ecliptic {
+    animation-duration: 190s;
   }
   @keyframes orbit {
     to {
@@ -353,24 +610,47 @@ document.addEventListener('astro:before-swap', cleanupAstrolabe)
     outline: none;
   }
   #astrolabe-core-toggle:focus-visible,
-  :is(.star-node, .hidden-star-node):focus-visible circle {
+  :is(.star-node, .hidden-star-node):focus-visible .star-hit,
+  .hidden-star-node:focus-visible > circle:first-child {
     stroke: var(--optic);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
   }
-  :is(.star-node, .hidden-star-node) path {
-    transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-snap);
+  .star-diamond,
+  .star-core,
+  .star-reticle,
+  .hidden-star,
+  .hidden-reticle {
+    transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-snap);
     transform-origin: 0 0;
   }
-  .hidden-star-node path {
-    opacity: 0.62;
+  .star-reticle,
+  .hidden-reticle {
+    opacity: 0;
+    transform: scale(0.62) rotate(-35deg);
   }
-  .star-node.is-locked path {
-    transform: scale(1.38);
+  .hidden-star {
+    opacity: 0.72;
   }
-  .hidden-star-node.is-locked path {
+  .star-node.is-locked .star-diamond {
+    transform: scale(1.32);
+  }
+  .star-node.is-locked .star-core {
+    transform: scale(1.4);
+  }
+  .star-node.is-locked .star-reticle {
+    opacity: 0.92;
+    transform: scale(1) rotate(0deg);
+  }
+  .hidden-star-node.is-locked .hidden-star {
     opacity: 1;
-    transform: scale(1.45);
+    transform: scale(1.38);
+    fill: var(--optic);
+  }
+  .hidden-star-node.is-locked .hidden-reticle {
+    opacity: 0.88;
+    transform: scale(1) rotate(0deg);
+    stroke: var(--optic);
   }
   :global(html.reduce-motion) .astrolabe * {
     animation: none;
