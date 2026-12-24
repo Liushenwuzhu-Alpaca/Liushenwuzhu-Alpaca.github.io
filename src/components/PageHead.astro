@@ -1,26 +1,71 @@
 ---
-import ChantIcon from '@/components/ChantIcon.astro'
 import HymmnosChant from '@/components/HymmnosChant.astro'
 
 interface Props {
-  /** h1 的 id，供 aria-labelledby 引用 */
   id: string
   kicker: string
   title: string
-  /** 塔语原文，仅装饰 */
   hm?: string
-  /** 中文译文，只进 aria-label */
   zh?: string
-  /** 图标名，决定同心圆图标的形状 */
   icon: string
 }
 
+// 每幅小版画按主线、金色细节、青色焦点分色，功能页不配图。
+const plates: Partial<Record<string, [string, string, string]>> = {
+  ARCHIVE: [
+    'M6 78Q38 13 122 27M12 81Q43 22 117 34M24 86Q56 42 114 45M32 82Q57 55 93 52M49 79H119M82 73V85',
+    'M13 66l-6-4M20 56l-4-3M28 47l-6-7M38 39l-3-5M49 33l-5-10M61 28l-1-5M73 26l-2-9M85 25v-5M97 25v-12M109 26v-6M54 75v8M68 77v4M96 77v4M110 75v8',
+    'M15 81Q47 16 120 34Q48 22 15 81M57 29Q58 40 69 41Q58 42 57 53Q56 42 45 41Q56 40 57 29M62 66a6 6 0 1 0 0 10q-7-5 0-10M76 66a6 6 0 1 0 12 0a6 6 0 1 0-12 0M102 59a6 6 0 1 1 0 12q7-6 0-12',
+  ],
+  NOW: [
+    'M10 68C6 56 36 46 55 44M73 43C137 41 135 74 64 81Q15 85 10 68L12 74C21 99 121 84 119 60M38 70L71 19L67 65Z',
+    'M17 64l9 1M29 54l5 5M44 48l2 6M84 45l-3 7M101 48l-7 6M112 55l-9 3M104 70l-8-4M83 76l-4-7M56 81l1-8M32 79l5-8M19 37Q45 4 99 23M33 24L68 63',
+    'M38 70L67 62Q95 66 124 80Q91 69 38 70M32 12Q33 23 44 24Q33 25 32 36Q31 25 20 24Q31 23 32 12M68 64L71 19L73 62Z',
+  ],
+  LINKS: [
+    'M8 62L23 38L42 43M23 38L30 21M85 58L108 53L119 33M108 53L100 77M15 79C28 78 47 73 59 56M69 43Q86 22 113 20',
+    'M16 79Q53 75 60 50Q47 72 16 79M68 48Q78 22 114 20Q82 25 68 48M23 34l4 4-4 4-4-4ZM108 49l4 4-4 4-4-4ZM7 62h2M29 21h2M118 33h2M99 77h2',
+    'M44 29Q45 42 57 43Q45 44 44 57Q43 44 31 43Q43 42 44 29M82 47Q83 57 93 58Q83 59 82 69Q81 59 71 58Q81 57 82 47M64 48l2 2-2 2-2-2Z',
+  ],
+  PROJECTS: [
+    'M18 32L64 10L110 32L64 54ZM18 32v6l46 22 46-22v-6M64 54v6M18 64L41 53M87 53l23 11-46 22-46-22v5l46 22 46-22v-5M64 86v5',
+    'M40 32L64 21L88 32L64 43ZM10 32v34M6 32h8M6 66h8M118 32v34M114 32h8M114 66h8M31 45V63M97 45V63M44 64L64 74L84 64M64 9V23',
+    'M52 29L64 23L76 29L64 35ZM52 32L63 38V43L52 37ZM65 38L76 32V37L65 43ZM49 64L64 70L79 64L64 67ZM30 64l3-2 3 2-3 2ZM92 64l3-2 3 2-3 2Z',
+  ],
+  ABOUT: [
+    'M13 81Q38 50 101 18M31 61Q38 41 51 33L48 42Q63 17 111 10Q107 25 87 38L77 39L81 43Q68 52 51 55L56 58Q42 63 31 61ZM13 81C51 53 61 88 76 73S49 68 61 81Q72 91 114 70',
+    'M39 54L46 40M57 42L66 26M67 36L80 21M45 56L68 47M61 44L76 40M81 32L97 25M30 87Q57 76 91 85',
+    'M13 81Q47 38 109 11Q52 40 13 81M13 81Q38 59 55 76Q36 64 13 81M109 58Q110 69 120 70Q110 71 109 82Q108 71 98 70Q108 69 109 58',
+  ],
+  SHELF: [
+    'M8 57Q38 50 62 78Q82 52 119 58L113 79Q83 76 63 88Q43 76 14 79ZM12 65Q39 61 62 83Q88 61 116 65M62 78V87M18 51Q42 47 58 68M69 65Q85 45 111 52',
+    'M7 82Q39 79 59 91H68Q92 79 121 82M61 72C28 26 86 48 95 9C91 47 35 25 61 72M68 57Q76 40 103 36M29 44Q37 44 43 47',
+    'M62 70C46 34 97 47 113 15C102 49 55 37 62 70M65 8Q66 20 78 21Q66 22 65 34Q64 22 52 21Q64 20 65 8M35 24l3 4-3 4-3-4Z',
+  ],
+  PHOTOS: [
+    'M8 36V15H31M99 15H120V36M8 64V85H31M99 85H120V64M14 53L28 44L34 46L48 26L55 40L61 38L78 56M64 52L70 47L76 49L85 43L97 53L112 48M15 60H111M17 66Q58 67 66 81Q50 72 17 74',
+    'M33 56L48 26L45 42L52 38M23 55L29 51M58 47L67 56M82 50L89 55M70 69H83M95 66H109M76 78H94M55 16Q71 12 86 28',
+    'M94 18A13 13 0 1 0 104 36Q86 37 94 18M84 63H103L91 65L98 67L84 69L93 66ZM85 72H98L90 74Z',
+  ],
+  USES: [
+    'M21 50L83 18L94 40L31 68ZM31 45L41 63M72 24L83 45M25 57L12 64L15 70L28 63M55 57L62 66L73 52M61 66L36 92M66 65L88 92M64 69V86M83 18L91 14Q101 21 102 36L94 40',
+    'M35 47L70 29M40 56L75 38M50 36l3 6M56 33l2 4M62 30l3 6M43 92L59 73M81 92L70 75M29 93H52M78 93H99',
+    'M91 14Q105 17 102 36Q100 23 91 14M55 61a8 8 0 1 0 16 0a8 8 0 1 0-16 0M60 61a3 3 0 1 0 6 0a3 3 0 1 0-6 0M113 5Q114 14 123 15Q114 16 113 25Q112 16 103 15Q112 14 113 5',
+  ],
+}
 const { id, kicker, title, hm, zh, icon } = Astro.props
+const plate = plates[icon]
 ---
 
 <header class="ph">
-  <div class="ph-icon"><ChantIcon name={icon} size={150} /></div>
-  <div>
+  {plate && (
+    <svg viewBox="0 0 128 100" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d={plate[0]} stroke="var(--line)" stroke-width="1.25" />
+      <path d={plate[1]} stroke="var(--line-warm)" />
+      <path d={plate[2]} fill="var(--optic)" fill-rule="evenodd" />
+    </svg>
+  )}
+  <div class="heading">
     <span class="kicker">{kicker}</span>
     <h1 id={id}>{title}</h1>
     {hm && zh && <HymmnosChant hm={hm} zh={zh} variant="epigraph" />}
@@ -28,49 +73,13 @@ const { id, kicker, title, hm, zh, icon } = Astro.props
 </header>
 
 <style>
-  /* .ph / .ph-icon 网格与移动端规则在 global.css，此处只补子页面特有部分 */
   .ph {
-    position: relative;
-    margin-bottom: 48px;
-    padding-bottom: 24px;
+    border: none;
+    padding-bottom: 0;
+    margin-bottom: 40px;
   }
-  .ph::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 9px;
-    background: var(--svg-vernier-rule) left center / auto 9px no-repeat;
-    opacity: 0.76;
-    pointer-events: none;
-  }
-  .ph-icon {
-    position: relative;
-  }
-  .ph-icon::before {
-    content: "";
-    position: absolute;
-    inset: -14px;
-    border-radius: 50%;
-    border: 1px solid transparent;
-    border-top-color: var(--line-warm);
-    border-right-color: var(--line-soft);
-    opacity: 0.52;
-    transform: rotate(-18deg);
-    pointer-events: none;
-  }
-  .ph-icon::after {
-    content: "";
-    position: absolute;
-    inset: -20px;
-    border-radius: 50%;
-    border: 1px dashed transparent;
-    border-bottom-color: var(--accent);
-    opacity: 0.36;
-    transform: rotate(16deg);
-    pointer-events: none;
-  }
+  .heading { grid-column: 2; }
+  svg { width: 100%; }
   h1 {
     font-size: 40px;
     line-height: 1.38;
@@ -79,12 +88,28 @@ const { id, kicker, title, hm, zh, icon } = Astro.props
     letter-spacing: 0.01em;
   }
   @media (max-width: 760px) {
-    h1 {
-      font-size: 27px;
+    .ph {
+      grid-template-columns: minmax(0, 1fr) auto;
+      margin-bottom: 28px;
+      gap: 0;
     }
-    .ph-icon::before,
-    .ph-icon::after {
-      display: none;
+    .heading { display: contents; }
+    .heading > .kicker { grid-area: 1 / 1; align-self: end; }
+    .heading > :global(.page-chant) {
+      grid-column: 1 / -1;
+      font-size: 1rem;
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+    svg {
+      grid-area: 1 / 2 / 3 / 3;
+      width: min(23vw, 104px);
+      margin-left: 16px;
+    }
+    h1 {
+      grid-area: 2 / 1;
+      align-self: start;
+      font-size: 27px;
     }
   }
 </style>
