@@ -35,11 +35,24 @@ import Layout from '@/layouts/Layout.astro'
 
   /* 塔语「到这里来」召唤迷路的访客回家；印章标记这一页走失了 */
   .chant-anchor {
+    position: relative;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 44px;
+    margin-bottom: 36px;
+    padding-bottom: 32px;
+  }
+  .chant-anchor::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 16px;
+    background: var(--svg-hr) center / auto 16px no-repeat;
+    opacity: 0.78;
+    pointer-events: none;
   }
 
   .hymmnos-chant {
