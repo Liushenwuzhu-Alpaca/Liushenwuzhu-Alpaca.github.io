@@ -230,7 +230,8 @@ function iconTransitionName(post: HomePost) {
     gap: 48px;
     align-items: center;
     padding: 58px 0 42px;
-    border-bottom: 1px solid var(--hairline);
+    border-bottom: 0;
+    background: linear-gradient(90deg, transparent, var(--hairline) 18%, var(--line-strong) 50%, var(--hairline) 82%, transparent) left bottom / 100% 1px no-repeat;
   }
   .hero .kicker {
     display: inline-flex;
@@ -263,10 +264,11 @@ function iconTransitionName(post: HomePost) {
   .hero h1 em::after {
     content: "";
     position: absolute;
-    inset: auto 0 3px;
-    height: 2px;
-    background: linear-gradient(90deg, var(--optic), var(--line) 72%, transparent);
-    opacity: 0.72;
+    left: -6px;
+    right: -10px;
+    bottom: -6px;
+    height: 14px;
+    background: var(--svg-pluck) center / 100% 100% no-repeat;
   }
   .hero .intro {
     color: var(--ink-soft);
@@ -285,7 +287,8 @@ function iconTransitionName(post: HomePost) {
     align-items: center;
     gap: 16px;
     padding-top: 22px;
-    border-top: 1px solid var(--hairline);
+    border-top: 0;
+    background: linear-gradient(90deg, var(--line-strong) 0%, var(--hairline) 62%, transparent 100%) left top / 100% 1px no-repeat;
   }
   .ava {
     flex: none;

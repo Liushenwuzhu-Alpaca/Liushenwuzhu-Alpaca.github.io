@@ -37,12 +37,12 @@ function isActive(href: string) {
 <header class="top">
   <div class="wrap">
     <a class="brand" href={getLocalizedPath('/')} aria-label="Liushenwuzhu-Alpaca">
-      <svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true">
-        <circle r="12" fill="none" stroke="currentColor" />
-        <circle r="8" fill="none" stroke="currentColor" stroke-width=".8" />
-        <circle r="4" fill="none" stroke="currentColor" stroke-width=".6" />
-        <circle r="1.6" fill="var(--optic)" />
-        <path d="M0-12V-15M0 12V15M-12 0H-15M12 0H15" stroke="currentColor" />
+      <svg width="26" height="26" viewBox="-14 -14 28 28" fill="none" stroke-linecap="round" aria-hidden="true">
+        <path d="M-8.5 8.5 A12 12 0 1 1 10.4 -6" stroke="currentColor" stroke-width="1.15" />
+        <path d="M11.6 3 A12 12 0 0 1 2 11.8" stroke="var(--line-cool)" stroke-width="0.8" opacity="0.65" />
+        <path d="M-5.2 -6 A8 8 0 0 1 7.6 2.5" stroke="var(--line-warm)" stroke-width="0.9" opacity="0.88" />
+        <path d="M0 -3.2 Q0.4 -0.4 3.2 0 Q0.4 0.4 0 3.2 Q-0.4 0.4 -3.2 0 Q-0.4 -0.4 0 -3.2 Z" fill="var(--optic)" />
+        <circle cx="9.2" cy="-7.6" r="1.15" fill="var(--line-warm)" />
       </svg>
       <span>Liushenwuzhu-Alpaca</span>
     </a>
@@ -140,13 +140,12 @@ function isActive(href: string) {
   .nav a[aria-current='page']::after {
     position: absolute;
     left: 50%;
-    bottom: -3px;
-    width: 5px;
-    height: 5px;
-    margin-left: -2.5px;
+    bottom: -5px;
+    width: 34px;
+    height: 7px;
+    margin-left: -17px;
     content: '';
-    border: 1px solid var(--optic);
-    transform: rotate(45deg);
+    background: var(--svg-pluck) center / 100% 100% no-repeat;
   }
 
   /* 绝对定位避免快捷键提示影响当前项菱形的居中。 */
