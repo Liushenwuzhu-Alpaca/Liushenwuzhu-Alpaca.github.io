@@ -152,9 +152,8 @@ function iconTransitionName(post: HomePost) {
               const { azimuth } = getChantGeometry(chantKey)
               return (
                 <a class="spine-item" href={getPostPath(slug, currentLang)} transition:name={postTransitionName(post)} data-astrolabe-angle={azimuth} data-disable-theme-toggle-transition>
-                  <ChantIcon name={chantKey} size={36} transitionName={iconTransitionName(post)} />
+                  <ChantIcon name={chantKey} size={26} transitionName={iconTransitionName(post)} />
                   <div class="spine-body">
-                    {post.data.hymmnos && <span class="chant" aria-hidden="true">{post.data.hymmnos}</span>}
                     <h3>{post.data.title}</h3>
                     {description && <p>{description}</p>}
                     <div class="m">
@@ -433,7 +432,7 @@ function iconTransitionName(post: HomePost) {
   }
   .lead-scroll h3 {
     margin: 0 0 14px;
-    font-size: clamp(1.36rem, 2.1vw, 1.62rem);
+    font-size: clamp(1.36rem, 2.35vw, 1.85rem);
     line-height: 1.42;
     text-wrap: balance;
     transition: color 200ms var(--ease-out);
@@ -464,30 +463,14 @@ function iconTransitionName(post: HomePost) {
     color: var(--ink-faint);
   }
 
-  .ephemeris-spine {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding-left: 20px;
-  }
-  .ephemeris-spine::before {
-    content: "";
-    position: absolute;
-    top: 8px;
-    bottom: 8px;
-    left: 0;
-    width: 1px;
-    background: var(--hairline);
-  }
   .spine-item {
-    position: relative;
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
     align-items: start;
-    padding: 16px 14px 18px 14px;
+    padding: 16px 4px 18px;
     border-bottom: 1px solid var(--hairline-soft);
-    transition: transform 240ms var(--ease-snap), background 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+    transition: transform 240ms var(--ease-snap);
   }
   .spine-item:last-child {
     border-bottom: 0;
@@ -495,42 +478,8 @@ function iconTransitionName(post: HomePost) {
   .spine-item:is(:hover, :focus-visible, .is-locked) {
     background: var(--wash-row);
   }
-  /* 在竖骨上切出 18px 呼吸断口，中央嵌 Slides 1:1 内凹四芒星芒 */
-  .spine-item::before {
-    content: "";
-    position: absolute;
-    left: -24px;
-    top: 18px;
-    width: 9px;
-    height: 18px;
-    background: var(--paper);
-    pointer-events: none;
-  }
-  .spine-item::after {
-    content: "";
-    position: absolute;
-    left: -25.5px;
-    top: 21px;
-    width: 12px;
-    height: 12px;
-    background: var(--svg-pip-gold) center / 12px 12px no-repeat;
-    pointer-events: none;
-    transition: transform 240ms var(--ease-snap);
-  }
-  .spine-item:is(:hover, :focus-visible, .is-locked)::after {
-    background-image: var(--svg-pip-optic);
-    transform: scale(1.2);
-  }
   .spine-body {
-    display: flex;
-    flex-direction: column;
     min-width: 0;
-  }
-  .spine-item .chant {
-    margin-bottom: 2px;
-    font-size: 0.96rem;
-    letter-spacing: 0.07em;
-    opacity: 0.84;
   }
   .spine-item h3 {
     margin: 0 0 6px;
@@ -547,9 +496,8 @@ function iconTransitionName(post: HomePost) {
     color: var(--ink-soft);
     font-size: 0.89rem;
     line-height: 1.66;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     overflow: hidden;
   }
 
@@ -756,9 +704,6 @@ function iconTransitionName(post: HomePost) {
     .feat-editorial,
     .feat--projects {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .ephemeris-spine {
-      padding-left: 16px;
     }
     .hero {
       gap: 32px;
