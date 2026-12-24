@@ -140,12 +140,13 @@ function isActive(href: string) {
   .nav a[aria-current='page']::after {
     position: absolute;
     left: 50%;
-    bottom: -5px;
-    width: 34px;
-    height: 7px;
-    margin-left: -17px;
+    bottom: -3px;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
     content: '';
-    background: var(--svg-pluck) center / 100% 100% no-repeat;
+    border: 1px solid var(--optic);
+    transform: rotate(45deg);
   }
 
   /* 绝对定位避免快捷键提示影响当前项菱形的居中。 */
