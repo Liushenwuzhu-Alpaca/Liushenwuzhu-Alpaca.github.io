@@ -96,18 +96,36 @@ document.addEventListener('astro:page-load', syncControls)
 
 <style>
   .tool-btn {
+    position: relative;
     display: grid;
     place-items: center;
     width: 34px;
     height: 34px;
     color: var(--line);
-    background: var(--paper-card);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    transition: color 220ms var(--ease-out);
+  }
+  /* 悬空星仪双相断弧外环：呼应左上角徽标，取代干巴巴的方形边框盒 */
+  .tool-btn::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
     border: 1px solid var(--hairline);
-    transition: color 180ms, border-color 180ms;
+    border-top-color: var(--line-warm);
+    border-right-color: transparent;
+    transition: transform 420ms var(--ease-snap), border-color 220ms var(--ease-out);
   }
   .tool-btn:hover {
     color: var(--optic);
-    border-color: currentColor;
+  }
+  .tool-btn:hover::before {
+    border-color: color-mix(in srgb, var(--optic) 45%, transparent);
+    border-top-color: var(--optic);
+    border-right-color: transparent;
+    transform: rotate(36deg);
   }
   .tool-btn svg {
     transition: transform 360ms var(--ease-snap);

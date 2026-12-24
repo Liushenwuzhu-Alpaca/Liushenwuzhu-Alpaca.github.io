@@ -34,8 +34,8 @@
   transition: opacity 180ms var(--ease-out);
 }
 .gc-container:hover {
-  background: var(--slip-bg);
-  box-shadow: var(--slip-shadow);
+  border-top-color: var(--line);
+  background: var(--wash-top);
 }
 .gc-container:hover::before {
   background: var(--svg-pip-optic) center / 11px 11px no-repeat;

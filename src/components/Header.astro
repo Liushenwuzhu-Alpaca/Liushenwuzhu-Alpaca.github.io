@@ -74,7 +74,18 @@ function isActive(href: string) {
     z-index: 30;
     background: color-mix(in srgb, var(--paper) 82%, transparent);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--hairline);
+    border-bottom: 0;
+  }
+
+  .top::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 2%, var(--hairline) 16%, var(--line-soft) 50%, var(--hairline) 84%, transparent 98%);
+    pointer-events: none;
   }
 
   .top .wrap {
@@ -158,14 +169,16 @@ function isActive(href: string) {
     position: absolute;
     top: 50%;
     left: 100%;
-    margin-left: 6px;
-    padding: 0 5px;
+    margin-left: 5px;
+    padding: 0 4px;
     font-family: var(--mono);
     font-size: 11px;
-    line-height: 1.5;
+    line-height: 1.4;
     color: var(--ink-faint);
-    border: 1px solid var(--hairline);
+    border: 0;
+    border-bottom: 1px solid var(--line-warm);
     transform: translateY(-50%);
+    opacity: 0.78;
   }
 
   .tools {

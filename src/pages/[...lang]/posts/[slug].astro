@@ -217,7 +217,37 @@ const { minutes } = remarkPluginFrontmatter
     }
 
     .post .ph {
-      padding-top: 24px;
+      padding-top: 28px;
+    }
+
+    /* 左侧大 ChantIcon 外绕偏心星盘断弧外环（绝不横穿圆心），呼应首页星盘 */
+    .post .ph-icon {
+      position: relative;
+    }
+
+    .post .ph-icon::before {
+      content: "";
+      position: absolute;
+      inset: -11px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      border-top-color: var(--line-warm);
+      border-left-color: color-mix(in srgb, var(--line) 46%, transparent);
+      transform: rotate(-18deg);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .post .ph-icon::after {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      border: 1px dashed transparent;
+      border-bottom-color: color-mix(in srgb, var(--optic) 55%, transparent);
+      transform: rotate(12deg);
+      opacity: 0.65;
+      pointer-events: none;
     }
 
     .ph-chant {
@@ -240,18 +270,38 @@ const { minutes } = remarkPluginFrontmatter
     .meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px 28px;
-      margin: 0;
+      gap: 14px 0;
+      margin: 22px 0 0;
+      padding: 18px 0 14px;
+      background:
+        var(--svg-vernier-rule) left top / auto 12px no-repeat,
+        linear-gradient(90deg, var(--hairline) 0%, var(--hairline-soft) 72%, transparent 100%) left bottom / 100% 1px no-repeat;
       font: 0.875rem/1.6 var(--sans);
       font-variant-numeric: tabular-nums;
       color: var(--ink-soft);
     }
 
+    .meta > div {
+      position: relative;
+      padding: 0 22px 0 0;
+      margin-right: 22px;
+    }
+
+    .meta > div:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, var(--hairline) 35%, var(--hairline) 65%, transparent);
+    }
+
     .meta dt {
       font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      color: var(--ink-faint);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: var(--line-warm);
     }
 
     .meta dd {
@@ -367,12 +417,11 @@ const { minutes } = remarkPluginFrontmatter
       background: transparent;
       border: 0;
       text-decoration: none;
-      transition: color 180ms var(--ease-out), background 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+      transition: color 180ms var(--ease-out), background 220ms var(--ease-out), border-color 220ms var(--ease-out);
     }
 
     .post-main :global(.post-link:hover) {
-      background: var(--slip-bg);
-      box-shadow: var(--slip-shadow);
+      background: var(--wash-row);
     }
   </style>
 </Layout>

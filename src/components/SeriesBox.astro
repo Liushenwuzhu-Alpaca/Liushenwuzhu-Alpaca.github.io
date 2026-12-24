@@ -73,8 +73,7 @@ const { posts } = result
   }
   a.series-item:hover {
     color: var(--ink);
-    background: var(--slip-bg);
-    box-shadow: var(--slip-shadow);
+    background: var(--wash-row);
   }
   a.series-item:hover::before {
     opacity: 1;
@@ -83,8 +82,17 @@ const { posts } = result
   .series-item[aria-current] {
     color: var(--ink);
     font-weight: 600;
-    background: var(--slip-bg);
-    box-shadow: var(--slip-shadow);
+    background: var(--wash-row);
+  }
+  .series-item[aria-current]::after {
+    content: "";
+    position: absolute;
+    left: 44px;
+    bottom: 2px;
+    width: 112px;
+    height: 7px;
+    background: var(--svg-wakelet) left center / 112px 7px no-repeat;
+    pointer-events: none;
   }
   .series-item[aria-current]::before {
     opacity: 1;

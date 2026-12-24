@@ -39,48 +39,41 @@ const { prev, next, lang = defaultLocale } = Astro.props
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 18px 14px 14px;
-    border-top: 1px solid var(--hairline-soft);
+    padding: 26px 18px 16px;
+    border-top: 0;
   }
+  /* 专属星轨航向弧：上一篇左旋启航、下一篇右旋延续，告别平直线与通用印章 */
   .post-link::before {
     content: "";
     position: absolute;
-    top: -6px;
+    top: 0;
     left: 0;
-    width: 11px;
-    height: 11px;
-    background: var(--svg-pip-gold) center / 11px 11px no-repeat;
+    right: 0;
+    height: 22px;
+    background: var(--svg-nav-arc-prev) left top / auto 22px no-repeat;
+    opacity: 0.78;
     pointer-events: none;
-  }
-  .post-link::after {
-    content: "";
-    position: absolute;
-    top: -4px;
-    left: 10px;
-    width: 96px;
-    height: 8px;
-    background: var(--svg-wakelet) left center / 96px 8px no-repeat;
-    opacity: 0.72;
-    pointer-events: none;
-    transition: opacity 180ms var(--ease-out);
+    transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-snap);
   }
   .post-link[rel="next"] {
     grid-column: -2;
     text-align: right;
   }
   .post-link[rel="next"]::before {
-    left: auto;
-    right: 0;
+    background: var(--svg-nav-arc-next) right top / auto 22px no-repeat;
   }
-  .post-link[rel="next"]::after {
-    left: auto;
-    right: 10px;
+  .post-nav .post-link:hover {
+    background: var(--wash-top);
+  }
+  .post-nav .post-link[rel="next"]:hover {
+    background: var(--wash-top-right);
   }
   .post-link:hover::before {
-    background: var(--svg-pip-optic) center / 11px 11px no-repeat;
-  }
-  .post-link:hover::after {
     opacity: 1;
+    transform: translateX(-3px);
+  }
+  .post-link[rel="next"]:hover::before {
+    transform: translateX(3px);
   }
   .post-link:hover strong {
     color: var(--line);

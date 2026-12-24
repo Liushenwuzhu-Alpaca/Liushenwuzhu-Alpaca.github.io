@@ -496,8 +496,7 @@ function iconTransitionName(post: HomePost) {
     border-bottom: 0;
   }
   .spine-item:is(:hover, :focus-visible, .is-locked) {
-    background: var(--slip-bg);
-    box-shadow: var(--slip-shadow);
+    background: var(--wash-row);
   }
   /* 在竖骨上切出 18px 呼吸断口，中央嵌 Slides 1:1 内凹四芒星芒 */
   .spine-item::before {
@@ -602,6 +601,10 @@ function iconTransitionName(post: HomePost) {
     opacity: 1;
     transform: translateX(4px);
   }
+  .proj-item:is(:hover, :focus-visible) {
+    border-top-color: var(--line);
+    background: var(--wash-top);
+  }
   .proj-item > div {
     display: flex;
     flex-direction: column;
@@ -650,8 +653,7 @@ function iconTransitionName(post: HomePost) {
     transition: background 180ms var(--ease-out), box-shadow 180ms var(--ease-out), padding-inline 220ms var(--ease-snap);
   }
   .list li a:is(:hover, :focus-visible, .is-locked) {
-    background: var(--slip-bg);
-    box-shadow: var(--slip-shadow);
+    background: var(--wash-row);
   }
   .list li a:hover h3 {
     color: var(--ink);

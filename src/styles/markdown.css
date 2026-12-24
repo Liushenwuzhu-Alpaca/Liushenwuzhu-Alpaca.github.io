@@ -162,34 +162,38 @@ html.dark .heti {
   margin: 1.6em 0;
   padding: 12px 16px;
   border: 0;
-  border-block: 1px solid var(--hairline-soft);
-  box-shadow: inset 2px 0 0 var(--line-warm);
   border-radius: 0;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
   transition: scrollbar-color 0.3s ease-out;
 }
-/* Shiki 代码块（<pre> 上带 data-language）：代码底色压过 Shiki 内联背景，左上角语言标签，右上角小圆环 */
+/* Shiki 代码块：星仪游标读数窗——顶边游标刻度 + 浮跨顶线的金属/蓝钢铭牌 + 底部一笔连贯回锋弧轨 */
 .heti :where(pre[data-language]) {
-  padding: 40px 22px 18px;
-  background: var(--code-bg) !important;
+  padding: 36px 22px 24px;
+  background:
+    var(--svg-vernier-rule) left 0 top 8px / auto 12px no-repeat,
+    linear-gradient(180deg, transparent 0 14px, var(--code-bg) 14px 100%) !important;
   line-height: 1.75;
 }
 .heti pre[data-language]::before {
   content: attr(data-language);
   position: absolute;
-  top: 9px;
-  left: 22px;
+  top: 3px;
+  left: 18px;
+  padding: 0 10px 0 8px;
+  background: var(--paper);
   font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: 0.12em;
+  font-size: 10.5px;
+  line-height: 1.8;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--line);
+  border-left: 1.5px solid var(--line-warm);
 }
 .heti pre[data-language]::after {
   content: "";
   position: absolute;
-  top: 12px;
+  top: 8px;
   right: 16px;
   width: 12px;
   height: 12px;
@@ -267,7 +271,18 @@ html.dark .heti {
 }
 .heti .code-block-wrapper {
   --at-apply: 'relative';
-  margin: 1.6em 0;
+  margin: 1.8em 0 2.1em;
+}
+/* 底部一笔连贯弧尾底轨：从左渐入到右下自然上挑回锋，零脱节 */
+.heti .code-block-wrapper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -2px;
+  bottom: -5px;
+  height: 20px;
+  background: var(--svg-code-floor) right bottom / auto 20px no-repeat;
+  pointer-events: none;
 }
 .heti .code-block-wrapper > pre {
   margin: 0;
@@ -301,26 +316,37 @@ html.dark .heti {
   direction: rtl;
 }
 
-/* 引用：上下细骨，左侧 1:1 羽笔立针 */
+/* 引用：星历雕版弧括摘句——左上弯弧羽星 + 右下回锋托尾，衬线书卷排版 */
 .heti :where(blockquote:not([class*="admonition-"])) {
   position: relative;
-  margin: 1.6em 0;
-  padding: 18px 26px 18px 46px;
-  font-size: 19px;
-  line-height: 1.75;
+  margin: 2em 0;
+  padding: 22px 34px 22px 44px;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.82;
+  letter-spacing: 0.02em;
   color: var(--ink);
-  border-block: 1px solid var(--hairline);
-  box-shadow: inset 2px 0 0 var(--line-warm);
+  border: 0;
+  background: radial-gradient(ellipse 72% 85% at 16% 24%, color-mix(in srgb, var(--optic) 5%, transparent), transparent 76%);
 }
 .heti :where(blockquote:not([class*="admonition-"]))::before {
   content: "";
   position: absolute;
-  left: 16px;
-  top: 50%;
-  width: 14px;
+  left: 2px;
+  top: 2px;
+  width: 44px;
+  height: 52px;
+  background: var(--svg-quote-open) left top / 44px 52px no-repeat;
+  pointer-events: none;
+}
+.heti :where(blockquote:not([class*="admonition-"]))::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  width: 56px;
   height: 28px;
-  margin-top: -14px;
-  background: var(--svg-lilt-pin) center / 14px 28px no-repeat;
+  background: var(--svg-quote-close) right bottom / 56px 28px no-repeat;
   pointer-events: none;
 }
 /* 水平分隔线：Slides 1:1 对称双羽尖 */
