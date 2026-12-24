@@ -33,7 +33,7 @@ interface Props {
 }
 
 const { pageTitle, postTitle, postDescription, postSlug, supportedLangs = [] } = Astro.props
-const { isPost } = getPageInfo(Astro.url.pathname)
+const { isHome, isPost } = getPageInfo(Astro.url.pathname)
 const fontStyle = themeConfig.global.fontStyle === 'serif' ? 'font-serif' : 'font-sans'
 const MarginBottom = isPost && themeConfig.comment.enabled
   ? 'mb-10' // Post page with comment
@@ -50,6 +50,112 @@ const MarginBottom = isPost && themeConfig.comment.enabled
   <Head {pageTitle} {postTitle} {postDescription} {postSlug} />
   <body>
     <CelestialBackdrop />
+    {isHome && (
+      <div class="wonder-canopy" aria-hidden="true">
+        <svg viewBox="0 0 1680 780" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <filter id="blogAuroraSoft" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="20" />
+            </filter>
+            <linearGradient id="blogAuroraRibbon" x1="0.88" y1="0.02" x2="0.18" y2="0.88">
+              <stop offset="0%" stop-color="var(--optic)" stop-opacity="var(--aurora-op)" />
+              <stop offset="38%" stop-color="var(--line)" stop-opacity="0.08" />
+              <stop offset="76%" stop-color="var(--optic)" stop-opacity="0.03" />
+              <stop offset="100%" stop-color="var(--optic)" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="blogCanopyWashA" x1="0.96" y1="0.04" x2="0.48" y2="0.72">
+              <stop offset="0%" stop-color="var(--wash-teal)" stop-opacity="0" />
+              <stop offset="28%" stop-color="var(--wash-teal)" stop-opacity="var(--ribbon-op-a)" />
+              <stop offset="68%" stop-color="var(--wash-lavender)" stop-opacity="var(--ribbon-op-b)" />
+              <stop offset="100%" stop-color="var(--wash-lavender)" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="blogCanopyWashB" x1="0.56" y1="0.22" x2="0.94" y2="0.82">
+              <stop offset="0%" stop-color="var(--wash-apricot)" stop-opacity="0" />
+              <stop offset="34%" stop-color="var(--wash-apricot)" stop-opacity="var(--ribbon-op-b)" />
+              <stop offset="72%" stop-color="var(--wash-sky)" stop-opacity="var(--ribbon-op-a)" />
+              <stop offset="100%" stop-color="var(--wash-sky)" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="blogArchGold" x1="0" y1="0" x2="1" y2="0.35">
+              <stop offset="0%" stop-color="var(--line-cool)" stop-opacity="0" />
+              <stop offset="22%" stop-color="var(--line-cool)" stop-opacity="0.34" />
+              <stop offset="54%" stop-color="var(--line)" stop-opacity="0.48" />
+              <stop offset="72%" stop-color="var(--line-warm)" stop-opacity="0.54" />
+              <stop offset="88%" stop-color="var(--optic-beam)" stop-opacity="0.44" />
+              <stop offset="100%" stop-color="var(--optic-beam)" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="blogSpineCurve" x1="0.7" y1="0" x2="0.3" y2="1">
+              <stop offset="0%" stop-color="var(--optic-beam)" stop-opacity="0.45" />
+              <stop offset="35%" stop-color="var(--line)" stop-opacity="0.52" />
+              <stop offset="78%" stop-color="var(--line-cool)" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="var(--line-cool)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <path
+            d="M1680 -40 C1380 95, 1160 285, 880 418 C710 498, 590 572, 515 695 C615 588, 765 524, 960 458 C1255 358, 1475 182, 1700 72 Z"
+            fill="url(#blogAuroraRibbon)"
+            filter="url(#blogAuroraSoft)"
+          />
+          <path
+            d="M1590 22 C1310 112, 1110 264, 938 456 C1092 318, 1300 176, 1632 82 Z"
+            fill="url(#blogCanopyWashA)"
+          />
+          <path
+            d="M1018 196 C1154 294, 1294 378, 1544 432 C1320 352, 1184 268, 1068 184 Z"
+            fill="url(#blogCanopyWashB)"
+          />
+          <path
+            class="canopy-sub"
+            d="M1640 12 C1360 150, 1150 328, 865 442 C725 498, 635 552, 578 628"
+            stroke="url(#blogArchGold)"
+            stroke-width="0.9"
+            stroke-opacity="0.68"
+          />
+
+          <path d="M60 -40 A1180 1180 0 0 0 1640 245" stroke="url(#blogArchGold)" stroke-width="1.05" />
+          <path class="canopy-sub" d="M180 -50 A1120 1120 0 0 0 1660 198" stroke="url(#blogArchGold)" stroke-width="0.7" stroke-dasharray="10 7 2 7" opacity="0.62" />
+
+          <path
+            class="canopy-sub"
+            d="M1192 14 C1050 182, 872 340, 796 516 C754 612, 742 690, 740 770"
+            stroke="url(#blogSpineCurve)"
+            stroke-width="1.0"
+          />
+          <path
+            class="canopy-sub"
+            d="M1202 22 C1062 190, 886 346, 810 522"
+            stroke="url(#blogSpineCurve)"
+            stroke-width="0.65"
+            stroke-dasharray="4 6"
+            opacity="0.58"
+          />
+
+          <g class="canopy-sub" stroke="var(--line-warm)" opacity="0.62">
+            <line x1="340" y1="0" x2="340" y2="112" stroke-width="0.7" />
+            <path d="M340 112 L336.5 121 L340 130 L343.5 121 Z" stroke-width="0.85" />
+            <circle cx="340" cy="121" r="1.4" fill="var(--optic)" stroke="none" />
+
+            <line x1="1465" y1="0" x2="1465" y2="188" stroke-width="0.7" />
+            <circle cx="1465" cy="196" r="6" stroke-width="0.85" />
+            <circle cx="1465" cy="196" r="1.8" fill="var(--optic)" stroke="none" />
+
+            <line x1="1528" y1="0" x2="1528" y2="124" stroke-width="0.65" opacity="0.7" />
+            <path
+              d="M1528 119 Q1528.4 124 1533 124.5 Q1528.4 125 1528 130 Q1527.6 125 1523 124.5 Q1527.6 124 1528 119 Z"
+              fill="var(--line)"
+              stroke="none"
+            />
+          </g>
+
+          <g class="canopy-sub" fill="var(--optic)" opacity="0.65">
+            <circle cx="520" cy="136" r="1.4" />
+            <circle cx="888" cy="118" r="1.8" />
+            <circle cx="1340" cy="396" r="1.5" />
+            <circle cx="672" cy="542" r="1.3" fill="var(--line)" />
+          </g>
+        </svg>
+      </div>
+    )}
     <Header supportedLangs={supportedLangs} />
     <main class:list={['wrap', MarginBottom]} data-pagefind-body>
       <slot />
@@ -64,3 +170,30 @@ const MarginBottom = isPost && themeConfig.comment.enabled
     <ImageZoom />
   </body>
 </html>
+
+<style>
+  .wonder-canopy {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1680px, 100vw);
+    height: 780px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .wonder-canopy svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @media (max-width: 760px) {
+    .wonder-canopy {
+      height: 460px;
+    }
+    .wonder-canopy .canopy-sub {
+      display: none;
+    }
+  }
+</style>

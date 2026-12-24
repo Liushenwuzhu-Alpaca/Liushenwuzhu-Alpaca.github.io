@@ -5,7 +5,7 @@
 <script>
 const sky = document.querySelector<HTMLCanvasElement>('#celestial-canvas')!
 
-// 经纬弧和星位只在尺寸或配色改变时重算；明暗呼吸交给合成层。
+// 稀疏星尘只在尺寸或配色改变时重算；暗绣夜清冽微光，彩绣昼保持纯纸白透气。
 function drawSky() {
   const ctx = sky.getContext('2d')
   if (!ctx)
@@ -16,24 +16,19 @@ function drawSky() {
   sky.height = Math.round(height * scale)
   ctx.scale(scale, scale)
   const style = getComputedStyle(sky)
-  const line = style.getPropertyValue('--line')
-  const optic = style.getPropertyValue('--optic')
-  ctx.strokeStyle = line
-  ctx.globalAlpha = 0.065
-  for (const radius of [0.42, 0.64]) {
-    ctx.beginPath()
-    ctx.arc(width * 0.86, height * 0.16, Math.max(width, height) * radius, 0, Math.PI * 2)
-    ctx.stroke()
-  }
-  const brightness = document.documentElement.classList.contains('dark') ? 1 : 0.45
-  const count = Math.min(90, Math.floor(width * height / 17000))
+  const line = style.getPropertyValue('--line').trim()
+  const optic = style.getPropertyValue('--optic').trim()
+  const isDark = document.documentElement.classList.contains('dark')
+  // 昼间遵循彩绣留白原则：星尘降为极稀远尘，让冷纸白干净透出
+  const brightness = isDark ? 0.92 : 0.24
+  const count = Math.min(isDark ? 72 : 34, Math.floor(width * height / (isDark ? 20000 : 42000)))
   for (let i = 1; i <= count; i++) {
     const x = Math.abs(Math.sin(i * 127.1) * 43758.5453 % 1) * width
     const y = Math.abs(Math.sin(i * 269.5) * 19283.1234 % 1) * height
     ctx.fillStyle = i % 5 === 0 ? optic : line
-    ctx.globalAlpha = brightness * (0.22 + (i % 7) * 0.065)
+    ctx.globalAlpha = brightness * (0.20 + (i % 7) * 0.06)
     ctx.beginPath()
-    ctx.arc(x, y, i % 7 === 0 ? 1.55 : i % 3 === 0 ? 1.05 : 0.72, 0, Math.PI * 2)
+    ctx.arc(x, y, i % 7 === 0 ? 1.45 : i % 3 === 0 ? 0.95 : 0.68, 0, Math.PI * 2)
     ctx.fill()
   }
 }
@@ -48,9 +43,17 @@ document.addEventListener('theme-changed', drawSky)
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    /* 彩绣晴昼：大面直接露出冷纸白，只在右上角留极微天青天光 */
     background:
-      linear-gradient(113.5deg, transparent 44%, var(--optic-soft) 44.15%, transparent 53%, color-mix(in srgb, var(--line) 6%, transparent) 53.15%, transparent 66%),
-      radial-gradient(circle 62vmax at 76% 24%, color-mix(in srgb, var(--optic) 6%, transparent), color-mix(in srgb, var(--line) 4%, transparent) 42%, transparent);
+      radial-gradient(42% 28% at 84% 6%, rgba(126, 182, 232, 0.11) 0%, rgba(92, 200, 224, 0.04) 48%, transparent 76%);
+  }
+  /* 暗绣极光夜：右上极光微光 + 暖铜暗紫微晕 + 沉静中央阅读区 */
+  :global(html.dark) .sky {
+    background:
+      radial-gradient(62% 48% at 80% 10%, rgba(69, 234, 247, 0.085) 0%, rgba(40, 61, 96, 0.07) 44%, transparent 76%),
+      radial-gradient(46% 36% at 62% 24%, rgba(131, 83, 51, 0.10) 0%, rgba(76, 47, 75, 0.08) 46%, transparent 78%),
+      radial-gradient(52% 44% at 14% 78%, rgba(76, 47, 75, 0.10) 0%, rgba(22, 34, 62, 0.06) 55%, transparent 80%),
+      radial-gradient(95% 80% at 50% 45%, transparent 55%, rgba(3, 6, 14, 0.56) 100%);
   }
   canvas {
     width: 100%;
