@@ -1,10 +1,12 @@
 ---
+import { sketch } from '@/components/Archive/plates.js'
 import PageHead from '@/components/PageHead.astro'
-import PostList from '@/components/PostList.astro'
 import { allLocales } from '@/config'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
+import { getPostPath } from '@/i18n/path'
 import Layout from '@/layouts/Layout.astro'
 import { getPostsByYear } from '@/utils/content'
+import '@/components/Archive/archive.css'
 
 export async function getStaticPaths() {
   return allLocales.map(lang => ({
@@ -16,43 +18,49 @@ const currentLang = getLangFromLocale(Astro.currentLocale)
 const postsByYear = await getPostsByYear(currentLang)
 ---
 
-<style>
-.year-title {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  color: var(--accent);
-  margin: 0 0 12px;
-}
-.year-title::after {
-  content: "";
-  flex: 1;
-  height: 11px;
-  background: var(--svg-heading-rule) left center / auto 11px no-repeat;
-  opacity: 0.72;
-  pointer-events: none;
-}
-/* 首个年份紧接页头，去掉重复的分隔线 */
-.home-section:first-child {
-  border-top: none;
-  padding-top: 0;
-}
-</style>
-
 <Layout pageTitle="归档">
   <section aria-labelledby="archive-title">
     <PageHead id="archive-title" kicker="Archive" title="归档" hm="Was yea ra echrra anw memora oz ides." zh="与往昔的记忆共鸣" icon="ARCHIVE" />
-    <div class="page-body">
-      {Array.from(postsByYear.entries(), ([year, posts]) => (
-        <section class="home-section" aria-labelledby={`year-${year}`}>
-          <h3 id={`year-${year}`} class="year-title">{year}</h3>
-          <PostList posts={posts} lang={currentLang} />
-        </section>
+    <archive-sky class="page-body">
+      <div class="skybar" hidden>
+        <div class="sky-year">
+          <select aria-label="选择年份">
+            {Array.from(postsByYear, ([year, posts]) => <option value={year}>{year} · {posts.length} 篇</option>)}
+          </select>
+          <select aria-label="选择月份"><option value="">月份</option></select>
+          <button type="button">回到最近</button>
+        </div>
+        <div class="sky-image"></div>
+        <output aria-live="off">—</output>
+      </div>
+      {Array.from(postsByYear, ([year, posts]) => (
+        <ul class="bookplates" aria-label={`${year} 年`}>
+          {posts.map((post, i) => {
+            const slug = post.data.abbrlink || post.id.replace(/\.(md|mdx)$/, '')
+            const date = post.data.published.toISOString().slice(0, 10)
+            const minutes = post.remarkPluginFrontmatter.minutes
+            return (
+              <li>
+                <a href={getPostPath(slug, currentLang)} data-minutes={minutes} data-disable-theme-toggle-transition>
+                  <Fragment set:html={sketch(slug, `${year}-${i}`)} />
+                  <div>
+                    <span class="plate-meta">
+                      <time datetime={date} aria-label={date}>{date.slice(5).replace('-', ' / ')}</time><i></i>
+                      <span class="plate-tags">{[...post.data.tags.slice(0, 2), `${minutes} 分钟`].join(' · ')}</span>
+                    </span>
+                    <h3>{post.data.title}</h3>
+                    {post.data.hymmnos && <span class="chant" aria-hidden="true">{post.data.hymmnos}</span>}
+                  </div>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
       ))}
-    </div>
+    </archive-sky>
   </section>
 </Layout>
+
+<script>
+  import '@/components/Archive/navigation.js'
+</script>

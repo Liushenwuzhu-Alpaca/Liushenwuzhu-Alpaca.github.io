@@ -1,0 +1,313 @@
+.home-section:has(.skybar) {
+  overflow: visible;
+}
+.skybar {
+  position: sticky;
+  top: 64px;
+  background: var(--paper);
+  z-index: 4;
+  padding: 9px 0 4px;
+}
+.sky-year {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.sky-year > * {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--line);
+  background: var(--paper);
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.sky-year button {
+  margin-left: auto;
+}
+.skybar output {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--hairline);
+}
+.skybar .film {
+  margin: 0;
+}
+.bookplates li a.chosen {
+  background: var(--wash-top);
+  color: var(--optic);
+}
+.skybar .spark.hot {
+  color: var(--optic);
+}
+.skybar .spark.hot .core {
+  scale: 2;
+}
+.skybar .film .spark.hot .trail {
+  stroke-width: 2.6;
+}
+.skybar .film:has(.hot) .spark:not(.hot) {
+  opacity: 0.5;
+}
+archive-sky ul li,
+archive-sky ul li a {
+  scroll-margin-top: var(--skyspace);
+}
+@media (max-width: 680px) {
+  .sky-year {
+    gap: 7px;
+  }
+  .sky-year > * {
+    font-size: 13px;
+  }
+  .skybar {
+    padding-top: 4px;
+  }
+}
+.film {
+  width: 100%;
+  margin-bottom: 14px;
+  display: block;
+  --dusk: #8baecf;
+  --sun: #ffda9d;
+  --peak: #faffff;
+  --metal: #975123;
+  --ion: #176091;
+  --violet: #9f9ecc;
+  --haze: 0.28;
+  --flare: 0;
+  --paper2: #e8f2f9;
+  color: var(--line);
+}
+.dark .film {
+  --dusk: #1d5375;
+  --sun: #ffa981;
+  --peak: #cee6ff;
+  --metal: #ffdc94;
+  --ion: #8ee4f2;
+  --violet: #8274cc;
+  --haze: 0.48;
+  --flare: 0.84;
+  --paper2: #101f36;
+}
+.mirror,
+.spark {
+  color: var(--metal);
+}
+.mirror.hot,
+.spark.hot {
+  color: var(--optic);
+  filter: drop-shadow(0 0 0.6px currentColor);
+}
+.spark.hot .core {
+  scale: 1.55;
+}
+.film .spark.hot {
+  opacity: 1;
+}
+.spark.hot .trail {
+  opacity: 1;
+  stroke-width: 1.8;
+}
+.film text {
+  font: 12px monospace;
+  fill: var(--ink-soft);
+  text-anchor: middle;
+}
+.film .core {
+  transform-origin: 0 0;
+}
+@media (max-width: 680px) {
+  .film text {
+    font-size: 20px;
+  }
+  .film .core {
+    scale: 1.24;
+  }
+}
+archive-sky .bookplates li a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 172px minmax(0, 1fr);
+  gap: 22px;
+  padding: 17px 0 19px;
+  --ice: #326285;
+  --glint: #a56019;
+  --mist: #548bb1;
+  --lilac: #9784c3;
+  --air: #e4eff9;
+  --aqua: #1e7882;
+}
+.dark archive-sky .bookplates li a {
+  --ice: #b6dafe;
+  --glint: #ffd494;
+  --mist: #387ba7;
+  --lilac: #9881dd;
+  --air: #12213a;
+  --aqua: #81e7e5;
+}
+archive-sky .bookplates li a::after {
+  left: 175px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--hairline) 10%,
+    var(--hairline) 76%,
+    transparent
+  );
+}
+archive-sky .bookplates li a .plate-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-faint);
+  font: 12px var(--mono);
+  letter-spacing: 0.045em;
+  margin-bottom: 6px;
+}
+archive-sky .bookplates li a time {
+  color: var(--line);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.plate-meta i {
+  width: 24px;
+  height: 1px;
+  background: var(--hair);
+}
+archive-sky .bookplates .plate-tags {
+  font: 12px var(--serif);
+  display: inline;
+}
+archive-sky .bookplates .chosen .plate-meta time {
+  color: var(--lit);
+}
+archive-sky .bookplates li a h3 {
+  font-size: 19px;
+  line-height: 1.55;
+}
+archive-sky .bookplates li a .chant {
+  font-size: 15px;
+  margin-top: 5px;
+  letter-spacing: 0.055em;
+}
+.engraving {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.engraving .lamp {
+  color: var(--glint);
+}
+.atlas-flare {
+  opacity: 0.35;
+}
+.chosen .atlas-flare {
+  opacity: 0.93;
+}
+.chosen .engraving .lamp {
+  color: var(--lit);
+  filter: drop-shadow(0 0 3px var(--lit));
+}
+archive-sky .bookplates li a:focus-visible {
+  box-shadow: none !important;
+  outline-offset: -3px !important;
+}
+archive-sky .bookplates .plate-meta em {
+  font: italic 13px Georgia;
+  color: var(--ink-soft);
+}
+@media (max-width: 760px) {
+  archive-sky .bookplates li a {
+    grid-template-columns: 26% minmax(0, 1fr);
+    gap: 12px;
+    padding: 17px 0;
+  }
+  archive-sky .bookplates li a h3 {
+    font-size: 16px;
+  }
+  archive-sky .bookplates li a .plate-meta {
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+  archive-sky .bookplates li a .plate-tags {
+    font-size: 11px;
+  }
+  archive-sky .bookplates li a time {
+    font-size: 12px;
+  }
+  .plate-meta i {
+    width: 11px;
+  }
+  archive-sky .bookplates li a::after {
+    left: 27%;
+  }
+  archive-sky .bookplates li a .chant {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .engraving {
+    transform: scale(1.09);
+  }
+}
+archive-sky {
+  display: block;
+}
+.bookplates {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  --hair: var(--hairline);
+  --lit: var(--optic);
+}
+.bookplates li a {
+  position: relative;
+  text-decoration: none;
+  color: var(--ink);
+}
+.bookplates li a::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 1px;
+}
+.bookplates h3 {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.bookplates .chant {
+  display: block;
+  color: var(--line);
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.bookplates li a:is(.chosen, :hover, :focus-visible) h3 {
+  color: var(--optic);
+}
+.bookplates a:not(:has(svg)) > div {
+  grid-column: 1/-1;
+}
+archive-sky .bookplates li a:not(:has(svg))::after {
+  left: 0;
+}
+.skybar {
+  background-color: var(--paper);
+}
+.skybar svg {
+  max-height: 34vh;
+}
+archive-sky .bookplates[hidden] {
+  display: none;
+}
+@media (max-height: 460px) {
+  .skybar svg {
+    display: none;
+  }
+}
