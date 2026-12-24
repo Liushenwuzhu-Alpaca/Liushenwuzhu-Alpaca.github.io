@@ -13,26 +13,42 @@ interface Props {
 
 <style>
   .dialog-head {
+    position: relative;
     display: flex;
     flex: none;
     align-items: center;
     gap: 10px;
-    padding-bottom: 14px;
+    padding-bottom: 16px;
     margin-bottom: 16px;
-    border-bottom: 1px solid var(--hairline);
+    border-bottom: none;
     color: var(--line);
+  }
+  .dialog-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 11px;
+    background: var(--svg-heading-rule) left center / auto 11px no-repeat;
+    opacity: 0.78;
+    pointer-events: none;
   }
   form { margin-left: auto; }
   button {
     display: block;
-    padding: 2px 8px;
+    padding: 2px 6px;
     font: 12px/1.6 var(--mono);
     color: var(--ink-faint);
-    border: 1px solid var(--hairline);
+    border: none;
+    border-bottom: 1px solid var(--line-soft);
+    background: transparent;
+    cursor: pointer;
+    transition: color 200ms ease, border-color 200ms ease;
   }
   kbd { font: inherit; }
   button:hover {
-    color: var(--optic);
-    border-color: currentColor;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
   }
 </style>

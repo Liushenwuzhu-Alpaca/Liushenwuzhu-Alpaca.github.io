@@ -1,6 +1,5 @@
 ---
 import DialogHead from '@/components/DialogHead.astro'
-import ApertureMark from '@/components/icons/ApertureMark.astro'
 import { base } from '@/config'
 
 // 弹窗和独立搜索页共用一份 PagefindUI 资源。
@@ -18,11 +17,10 @@ const bundlePath = `${base}/pagefind/`
 >
   <div class="sm-inner">
     <DialogHead closeLabel="关闭搜索">
-      <svg class="sm-mark" width="22" height="22" viewBox="-13 -13 26 26" aria-hidden="true">
-        <circle r="12" fill="none" stroke="currentColor" />
-        <circle r="8" fill="none" stroke="currentColor" stroke-width=".8" />
-        <circle r="4" fill="none" stroke="currentColor" stroke-width=".6" />
-        <circle r="1.6" fill="currentColor" />
+      <svg class="sm-mark" width="22" height="22" viewBox="-13 -13 26 26" fill="none" aria-hidden="true">
+        <path d="M-9.5 -4.5 A10.5 10.5 0 1 1 6.5 8.2" stroke="var(--line-warm)" stroke-width="1.05" />
+        <path d="M-5.5 4.2 A6.8 6.8 0 0 1 4.2 -5.5" stroke="var(--accent)" stroke-width="0.85" stroke-dasharray="1.6 2.2" />
+        <path d="M0 -4.2 L0.9 -0.9 L4.2 0 L0.9 0.9 L0 4.2 L-0.9 0.9 L-4.2 0 L-0.9 -0.9 Z" fill="var(--accent)" />
       </svg>
       <span class="sm-kicker">Search</span>
     </DialogHead>
@@ -35,7 +33,19 @@ const bundlePath = `${base}/pagefind/`
       enterkeyhint="search"
     />
     <div id="search-modal-ui" class="sm-ui"></div>
-    <div class="sm-empty"><ApertureMark /></div>
+    <div class="sm-empty" aria-hidden="true">
+      <svg class="sm-empty-art" viewBox="0 0 220 76" width="220" height="76" fill="none">
+        <path d="M14 58 Q110 22 206 58" stroke="var(--line-warm)" stroke-width="0.9" stroke-opacity="0.55" />
+        <path d="M36 62 Q110 34 184 62" stroke="var(--line-soft)" stroke-width="0.65" stroke-dasharray="2 4" stroke-opacity="0.45" />
+        <g transform="translate(110 34)">
+          <path d="M-16 -5 A17 17 0 0 1 13 -11" stroke="var(--line-warm)" stroke-width="0.85" stroke-opacity="0.7" />
+          <path d="M15 6 A17 17 0 0 1 -12 12" stroke="var(--accent)" stroke-width="0.7" stroke-dasharray="2 2.6" stroke-opacity="0.55" />
+          <path d="M0 -8 L1.4 -1.4 L8 0 L1.4 1.4 L0 8 L-1.4 1.4 L-8 0 L-1.4 -1.4 Z" fill="var(--accent)" transform="rotate(23.5)" />
+        </g>
+        <circle cx="62" cy="45" r="1.2" fill="var(--line-warm)" opacity="0.6" />
+        <circle cx="158" cy="45" r="1.2" fill="var(--line-warm)" opacity="0.6" />
+      </svg>
+    </div>
     <p class="sm-status" role="status" hidden></p>
   </div>
 </dialog>
@@ -366,14 +376,16 @@ document.addEventListener('astro:before-preparation', closeSearch)
     flex: none;
     box-sizing: border-box;
     height: 48px;
-    padding: 11px 64px 11px 14px !important;
+    padding: 11px 56px 14px 4px !important;
     font: 1rem/24px var(--sans) !important;
-    background: var(--paper) !important;
-    border: 1px solid var(--hairline) !important;
+    background: var(--svg-vernier-rule) left bottom / auto 9px no-repeat !important;
+    border: none !important;
+    border-bottom: 1px solid transparent !important;
+    transition: border-color 220ms ease;
   }
 
   #search-modal .pagefind-ui__search-input:focus {
-    border-color: var(--optic) !important;
+    border-bottom-color: var(--accent) !important;
     box-shadow: none;
   }
 
@@ -413,10 +425,11 @@ document.addEventListener('astro:before-preparation', closeSearch)
     gap: 0;
     padding: 14px 10px 16px;
     overflow-wrap: anywhere;
+    transition: background 260ms ease;
   }
 
   #search-modal .pagefind-ui__result:hover {
-    background: var(--optic-soft);
+    background: var(--wash-row);
   }
 
   #search-modal .pagefind-ui__result:first-of-type {

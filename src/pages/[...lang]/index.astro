@@ -1,7 +1,6 @@
 ---
 import Astrolabe from '@/components/Astrolabe.astro'
 import ChantIcon from '@/components/ChantIcon.astro'
-import Seal from '@/components/Seal.astro'
 import { allLocales, themeConfig } from '@/config'
 import { friends } from '@/data/friends'
 import { projects as fallbackProjects } from '@/data/projects'
@@ -87,7 +86,6 @@ function iconTransitionName(post: HomePost) {
       <div class="who">
         <img class="ava" src="/avatar.jpg" alt="头像：一只羊驼" width="48" height="48" />
         <div class="meta"><b>Liushenwuzhu-Alpaca</b>USTC · 网络空间安全</div>
-        <Seal char="向" size={38} rotate={-4} />
       </div>
     </div>
     <figure class="dial"><Astrolabe /></figure>
@@ -371,7 +369,6 @@ function iconTransitionName(post: HomePost) {
   }
   .who .meta {
     min-width: 0;
-    margin-right: 10px;
     font-size: 0.875rem;
     color: var(--ink-faint);
     line-height: 1.3;
@@ -791,9 +788,6 @@ function iconTransitionName(post: HomePost) {
   @media (max-width: 480px) {
     .who {
       gap: 12px;
-    }
-    .who .meta {
-      margin-right: 0;
     }
   }
   @media (max-width: 360px) {

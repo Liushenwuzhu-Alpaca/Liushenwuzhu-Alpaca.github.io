@@ -129,7 +129,7 @@ html.dark {
   --optic-beam: #45EAF7;
   --optic-soft: rgba(69, 234, 247, 0.11);
   --optic-line: rgba(69, 234, 247, 0.44);
-  --seal: #D6533B;
+  --seal: #BD4834;
   --specular: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 1px 0 0 rgba(69, 234, 247, 0.07);
   --sheen-sweep: linear-gradient(113.5deg, rgba(69, 234, 247, 0.08) 0%, rgba(226, 178, 104, 0.04) 48%, transparent 74%);
 

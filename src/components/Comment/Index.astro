@@ -2,7 +2,6 @@
 import Giscus from '@/components/Comment/Giscus.astro'
 import Twikoo from '@/components/Comment/Twikoo.astro'
 import Waline from '@/components/Comment/Waline.astro'
-import Seal from '@/components/Seal.astro'
 import { themeConfig } from '@/config'
 
 const { enabled: enableComment } = themeConfig.comment
@@ -20,10 +19,7 @@ const showComment = showGiscus || showTwikoo || showWaline
 
 {showComment && (
   <section class="comment-section" aria-label="评论">
-    <div class="comment-mark" aria-hidden="true">
-      <hr class="hairline" />
-      <Seal char="言" size={22} rotate={-3} />
-    </div>
+    <hr class="hairline" aria-hidden="true" />
     {showGiscus && <Giscus />}
     {showTwikoo && <Twikoo />}
     {showWaline && <Waline />}
@@ -35,15 +31,7 @@ const showComment = showGiscus || showTwikoo || showWaline
     margin-top: 4rem;
   }
 
-  .comment-mark {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
+  .comment-section .hairline {
     margin-bottom: 2rem;
-  }
-
-  .comment-mark .hairline {
-    width: 100%;
   }
 </style>

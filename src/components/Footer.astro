@@ -1,6 +1,5 @@
 ---
 import RandomPost from '@/components/RandomPost.astro'
-import Seal from '@/components/Seal.astro'
 import { themeConfig } from '@/config'
 import { hymmnosMottos } from '@/data/hymmnos'
 import { getLangFromPath } from '@/i18n/lang'
@@ -92,26 +91,20 @@ const socialLinks = links.map(({ name, url }) => {
     </svg>
   </div>
   <div class="wrap">
-    <div class="foot-main">
-      <p
-        class="footer-motto"
-        data-mottos={JSON.stringify(hymmnosMottos)}
-        aria-label="我很高兴能将自己化为诗歌"
-      >
-        <span class="motto-text">Was yea ra chs hymmnos mea</span>
-      </p>
-      <nav class="footer-links" aria-label="页脚链接">
-        {socialLinks.map(link => <a {...link}>{link.name}</a>)}
-        <RandomPost />
-      </nav>
-      <p class="footer-meta">
-        © {year} {author} · Powered by Astro{lastUpdated && ` · ${lastUpdated}`}
-      </p>
-    </div>
-    <!-- 印章独占右列，与题记分属不同网格单元，不会重叠 -->
-    <div class="foot-seal">
-      <Seal size={52} rotate={-2} />
-    </div>
+    <p
+      class="footer-motto"
+      data-mottos={JSON.stringify(hymmnosMottos)}
+      aria-label="我很高兴能将自己化为诗歌"
+    >
+      <span class="motto-text">Was yea ra chs hymmnos mea</span>
+    </p>
+    <nav class="footer-links" aria-label="页脚链接">
+      {socialLinks.map(link => <a {...link}>{link.name}</a>)}
+      <RandomPost />
+    </nav>
+    <p class="footer-meta">
+      © {year} {author} · Powered by Astro{lastUpdated && ` · ${lastUpdated}`}
+    </p>
   </div>
 </footer>
 
@@ -175,17 +168,6 @@ const socialLinks = links.map(({ name, url }) => {
     height: 44px;
   }
 
-  .foot .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 30px;
-    align-items: end;
-  }
-
-  .foot-main {
-    min-width: 0;
-  }
-
   /* 塔语铭文：只做装饰，不显示译文 */
   .footer-motto {
     display: block;
@@ -245,14 +227,4 @@ const socialLinks = links.map(({ name, url }) => {
     color: var(--ink-faint);
   }
 
-  /* 窄屏单列：印章落到最后一行并左对齐 */
-  @media (max-width: 760px) {
-    .foot .wrap {
-      grid-template-columns: 1fr;
-    }
-
-    .foot-seal {
-      justify-self: start;
-    }
-  }
 </style>
