@@ -32,17 +32,58 @@ const { prev, next, lang = defaultLocale } = Astro.props
   .post-nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 28px;
   }
   .post-link {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 14px 16px;
+    padding: 18px 14px 14px;
+    border-top: 1px solid var(--hairline-soft);
+  }
+  .post-link::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    background: var(--svg-pip-gold) center / 11px 11px no-repeat;
+    pointer-events: none;
+  }
+  .post-link::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 10px;
+    width: 96px;
+    height: 8px;
+    background: var(--svg-wakelet) left center / 96px 8px no-repeat;
+    opacity: 0.72;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease-out);
   }
   .post-link[rel="next"] {
     grid-column: -2;
     text-align: right;
+  }
+  .post-link[rel="next"]::before {
+    left: auto;
+    right: 0;
+  }
+  .post-link[rel="next"]::after {
+    left: auto;
+    right: 10px;
+  }
+  .post-link:hover::before {
+    background: var(--svg-pip-optic) center / 11px 11px no-repeat;
+  }
+  .post-link:hover::after {
+    opacity: 1;
+  }
+  .post-link:hover strong {
+    color: var(--line);
   }
   .post-nav-label {
     font-size: 0.875rem;

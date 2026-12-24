@@ -36,14 +36,38 @@ const { posts, lang = defaultLocale } = Astro.props
 <style>
   .related-list {
     display: grid;
-    gap: 10px;
+    gap: 0;
   }
   .related-list .post-link {
-    padding: 12px 14px;
-    border-color: var(--hairline-soft);
+    position: relative;
+    display: block;
+    padding: 16px 14px 16px 26px;
+    border-bottom: 1px solid var(--hairline-soft);
+  }
+  .related-list .post-link:last-child {
+    border-bottom: 0;
+  }
+  .related-list .post-link::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 22px;
+    width: 10px;
+    height: 10px;
+    background: var(--svg-pip-gold) center / 10px 10px no-repeat;
+    opacity: 0.78;
+    transition: opacity 180ms var(--ease-out), background 180ms var(--ease-out);
   }
   .related-list .post-link:hover {
-    border-color: var(--line-strong);
+    background: var(--slip-bg);
+    box-shadow: var(--slip-shadow);
+  }
+  .related-list .post-link:hover::before {
+    opacity: 1;
+    background: var(--svg-pip-optic) center / 10px 10px no-repeat;
+  }
+  .related-list .post-link:hover h3 {
+    color: var(--line);
   }
   .date {
     display: block;

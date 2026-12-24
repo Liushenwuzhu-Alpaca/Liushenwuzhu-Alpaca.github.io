@@ -339,30 +339,40 @@ const { minutes } = remarkPluginFrontmatter
     }
 
     .post-main :global(.post-after-section) {
-      margin-top: 28px;
-      padding-top: 28px;
-      border-top: 1px solid var(--hairline);
+      margin-top: 40px;
+      padding-top: 8px;
       font: 0.95rem/1.6 var(--sans);
       overflow-wrap: anywhere;
     }
 
     .post-main :global(.post-after-title) {
-      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 18px;
       font: 600 1rem/1.5 var(--serif);
       letter-spacing: 0.04em;
-      color: var(--line);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .post-main :global(.post-after-title::after) {
+      content: "";
+      flex: 1 1 auto;
+      height: 14px;
+      background: var(--svg-heading-rule) left center / auto 14px no-repeat;
     }
 
     .post-main :global(.post-link) {
-      background: var(--paper-card);
-      border: 1px solid var(--hairline);
+      background: transparent;
+      border: 0;
       text-decoration: none;
-      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+      transition: color 180ms var(--ease-out), background 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
     }
 
     .post-main :global(.post-link:hover) {
-      border-color: var(--optic-line);
-      background: var(--paper-card-hover);
+      background: var(--slip-bg);
+      box-shadow: var(--slip-shadow);
     }
   </style>
 </Layout>

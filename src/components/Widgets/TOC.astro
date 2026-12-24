@@ -373,13 +373,14 @@ document.addEventListener('astro:before-swap', () => cleanupTOC?.())
 
   #toc-links-list a {
     display: block;
+    padding: 3px 8px;
     font-size: inherit;
     line-height: 1.5;
     text-decoration: none;
     text-wrap: balance;
     overflow-wrap: anywhere;
     color: inherit;
-    transition: color 180ms var(--ease-out);
+    transition: color 180ms var(--ease-out), background 180ms var(--ease-out);
   }
 
   #toc-links-list a:hover {
@@ -388,6 +389,7 @@ document.addEventListener('astro:before-swap', () => cleanupTOC?.())
 
   #toc-links-list a.is-current {
     color: var(--reader-accent);
+    background: var(--slip-bg);
   }
 
   #toc-links-list > li.toc-depth-3 {

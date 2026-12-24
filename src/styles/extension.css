@@ -1,15 +1,47 @@
-/* GitHub Card */
+/* GitHub Card：无框顶细骨 + 左端四芒星 pip + wakelet 羽尾 + 悬停流光 */
 .gc-container {
-  --at-apply: 'my-6 block overflow-x-auto bg-[var(--paper-card)] px-5 py-4 transition-colors ease-out hover:c-primary lg:(px-6 py-5)';
-  border: none;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-1);
+  --at-apply: 'my-7 block overflow-x-auto px-4 py-4 transition-colors ease-out hover:c-primary lg:(px-5 py-5)';
+  position: relative;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--hairline-soft);
+  border-radius: 0;
+  box-shadow: none;
   scrollbar-width: thin;
   scrollbar-color: var(--hairline) transparent;
-  transition: box-shadow 0.3s ease-out, color 0.3s ease-out;
+  transition: background 200ms var(--ease-out), box-shadow 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.gc-container::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  background: var(--svg-pip-gold) center / 11px 11px no-repeat;
+  pointer-events: none;
+}
+.gc-container::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 10px;
+  width: 96px;
+  height: 8px;
+  background: var(--svg-wakelet) left center / 96px 8px no-repeat;
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease-out);
 }
 .gc-container:hover {
-  box-shadow: var(--shadow-2);
+  background: var(--slip-bg);
+  box-shadow: var(--slip-shadow);
+}
+.gc-container:hover::before {
+  background: var(--svg-pip-optic) center / 11px 11px no-repeat;
+}
+.gc-container:hover::after {
+  opacity: 1;
 }
 :is(h1, h2, h3, h4, h5, h6, .gc-container) + .gc-container {
   --at-apply: 'mt-4';
@@ -129,17 +161,19 @@
 /* Fold >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 summary {
   --at-apply: 'mb-4 w-fit cursor-pointer list-none';
+  display: inline-flex;
+  align-items: center;
 }
 summary::before {
   --at-apply: 'mr-2 inline-block transition-transform duration-300 ease-out';
   content: '';
-  border-left: 10px solid currentColor;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  transform: translate(2px, 0.5px);
+  width: 12px;
+  height: 12px;
+  background: var(--svg-pip-gold) center / 12px 12px no-repeat;
 }
 details[open] summary::before {
-  transform: rotate(90deg) translate(0.5px, -2px);
+  background: var(--svg-pip-optic) center / 12px 12px no-repeat;
+  transform: rotate(45deg);
 }
 
 /* Gallery */
