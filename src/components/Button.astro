@@ -69,11 +69,18 @@ function selectTheme(dark: boolean) {
   function apply() {
     root.classList.toggle('dark', dark)
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = themeColors[mode]
-    localStorage.setItem('theme', mode)
+    try {
+      localStorage.setItem('theme', mode)
+    }
+    catch {
+      // Theme changes still work when persistent storage is blocked.
+    }
     syncControls()
     document.dispatchEvent(new Event('theme-changed'))
   }
-  if (!document.startViewTransition || root.classList.contains('reduce-motion')) {
+  // A full-page transition would intercept the next click on the pin.
+  if (!document.startViewTransition || root.classList.contains('reduce-motion')
+    || matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('#observatory-modal[open]')) {
     apply()
     return
   }

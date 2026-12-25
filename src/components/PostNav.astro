@@ -22,7 +22,7 @@ const { prev, next, lang = defaultLocale } = Astro.props
   )}
   {next && (
     <a class="post-link" rel="next" href={getPostPath(next.data.abbrlink || next.id.replace(/\.(md|mdx)$/, ''), lang)}>
-      <span class="post-nav-label">→ 下一篇</span>
+      <span class="post-nav-label">下一篇 →</span>
       <strong>{next.data.title}</strong>
     </a>
   )}
@@ -89,6 +89,14 @@ const { prev, next, lang = defaultLocale } = Astro.props
   @media (max-width: 760px) {
     .post-nav {
       grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .post-link {
+      padding: 12px 0;
+      gap: 4px;
+    }
+    .post-link::before {
+      display: none;
     }
   }
 </style>

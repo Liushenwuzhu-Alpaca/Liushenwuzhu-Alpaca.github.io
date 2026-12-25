@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -110 360 200" fill="none" stroke="currentColor" aria-hidden="true">
+<g transform="rotate(-6)">
+<g class="left">
+<path d="M0 0Q-48-72-152-87C-142-57-150-18-104-9Q-82-2-55 0C-108 4-85 30-74 39Q-66 44-80 67Q-53 50-42 54Q-20 59 0 0Z"  stroke-width="1.6"/>
+<path d="M0 0Q-90-8-152-87Q-65-58 0 0Q-106-66-145-74M-55 0Q-79-11-104-9M-81-32L-84-50M-107-49L-105-60M-2 0Q-60 0-74 39M-42 54Q-56 34-2 0L-64 50M-53-20Q-122-24-133-41"/>
+</g>
+<g class="right" transform="scale(-1 1)">
+<path d="M0 0Q-48-72-152-87C-142-57-150-18-104-9Q-82-2-55 0C-108 4-85 30-74 39Q-66 44-80 67Q-53 50-42 54Q-20 59 0 0Z"  stroke-width="1.6"/>
+<path d="M0 0Q-90-8-152-87Q-65-58 0 0Q-106-66-145-74M-55 0Q-79-11-104-9M-81-32L-84-50M-107-49L-105-60M-2 0Q-60 0-74 39M-42 54Q-56 34-2 0L-64 50M-53-20Q-122-24-133-41"/>
+</g>
+<g class="night" style="color:var(--optic)">
+<path transform="translate(-93 -43) scale(2.4)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+</g>
+<g class="day">
+<path transform="translate(93 -43) scale(2.4)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+</g>
+<g class="joint">
+<path transform="translate(0 0) scale(3.5)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+</g>
+</g>
+</svg>

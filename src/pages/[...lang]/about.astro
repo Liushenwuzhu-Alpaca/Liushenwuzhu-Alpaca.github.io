@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content'
+import Postcard from '@/components/Observatory/Postcard.astro'
 import PageHead from '@/components/PageHead.astro'
 import { allLocales } from '@/config'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
@@ -22,9 +23,9 @@ const { Content } = aboutEntry ? await render(aboutEntry) : { Content: null }
 <Layout pageTitle="关于">
   <section aria-labelledby="about-title">
     <PageHead id="about-title" kicker="About" title="关于" hm="Ma num ra pic anw wasara oz mea, en tek tes dep." zh="我意识到了自己的丰富，并朝更深处前进" icon="ABOUT" />
-    <div class="page-body heti">
+    <div class="page-body heti about-copy">
       {Content
-? <Content />
+? <><Postcard /><Content /></>
 : (
         <div class="empty-state">
           <p class="empty-state__title">这页还在起笔。</p>
@@ -36,6 +37,21 @@ const { Content } = aboutEntry ? await render(aboutEntry) : { Content: null }
 </Layout>
 
 <style>
+  /* The opening paragraphs share the first spread with the photograph. */
+  .about-copy :global(p:nth-child(-n+3)) {
+    text-wrap: balance;
+  }
+  @media (min-width: 811px) {
+    .about-copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42%;
+      column-gap: 24px;
+    }
+    .about-copy > :global(*) { grid-column: 1 / -1; }
+    .about-copy > :global(.postcard) { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+    .about-copy > :global(p:nth-child(2)) { grid-area: 1 / 1; align-self: end; margin: 0; line-height: 1.95; }
+    .about-copy > :global(p:nth-child(3)) { grid-area: 2 / 1; align-self: start; margin: 18px 0 0; }
+  }
   .empty-state {
     display: grid;
     min-height: 160px;

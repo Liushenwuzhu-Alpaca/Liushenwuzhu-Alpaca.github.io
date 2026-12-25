@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wing" viewBox="0 0 110 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
+<defs>
+<linearGradient id="amber" x1=".2" y1=".9" x2=".8" y2=".05">
+<stop stop-color="#b2732e" stop-opacity=".19"/>
+<stop offset=".7" stop-color="#f3bb57" stop-opacity=".65"/>
+<stop offset="1" stop-color="#ffebac"/>
+</linearGradient>
+</defs>
+<path fill="url(#amber)" d="M32 54Q31 20 57 4Q64 21 54 39L43 52Z"/>
+<path d="M32 54Q46 41 57 4M34 47Q35 31 44 24M48 30L55 22"/>
+<path fill="url(#amber)" d="M32 54C50 26 74 28 103 10C98 18 98 37 88 39Q89 46 79 48Q79 55 65 54C76 66 64 72 76 81C59 77 61 66 55 69Q48 72 42 61Z"/>
+<path d="M33 53Q77 39 103 10M32 54Q63 43 88 39M41 54Q71 46 79 48M34 54Q49 59 65 54M45 51Q65 66 72 77M47 58Q50 65 55 69M48 46Q69 33 73 25M66 39L87 22M79 35l-1 6" stroke-width=".82"/>
+<path fill="currentColor" stroke="none" d="M23 51Q31 52 47 64Q31 59 23 51M97 16Q92 37 77 40Q90 33 97 16M50 41Q57 33 76 24Q64 34 50 41"/>
+<path d="M26 52Q14 39 2 47M26 52Q18 36 8 37M29 55l-7 6M34 56l-5 5"/>
+<g fill="var(--paper)">
+<circle cx="91" cy="30" r="2.3"/>
+<circle cx="84" cy="35" r="1.6"/>
+<circle cx="79" cy="38" r="1.2"/>
+<circle cx="61" cy="62" r="3"/>
+</g>
+</svg>

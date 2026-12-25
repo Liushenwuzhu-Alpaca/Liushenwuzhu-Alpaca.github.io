@@ -372,7 +372,7 @@ function cleanupAstrolabe() {
 
 function setupAstrolabe() {
   cleanupAstrolabe()
-  const svg = document.querySelector<SVGSVGElement>('.astrolabe')
+  const svg = document.querySelector<SVGSVGElement>('.dial > svg.astrolabe')
   if (!svg)
     return
 
@@ -580,8 +580,14 @@ document.addEventListener('astro:before-swap', cleanupAstrolabe)
     font-variant-numeric: tabular-nums;
   }
   .spin {
-    animation: orbit 160s linear infinite;
+    /* One step moves the outer rim by less than a CSS pixel. */
+    animation: orbit 160s steps(2400) infinite;
+    will-change: transform;
     transform-origin: 0 0;
+  }
+  :global(.dial:has(.landscape[data-paused])) .spin {
+    animation-play-state: paused;
+    will-change: auto;
   }
   .counter {
     animation-duration: 220s;

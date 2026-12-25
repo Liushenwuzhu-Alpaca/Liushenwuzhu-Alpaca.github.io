@@ -1,6 +1,7 @@
 ---
 import Astrolabe from '@/components/Astrolabe.astro'
 import ChantIcon from '@/components/ChantIcon.astro'
+import SeasonPicker from '@/components/Observatory/SeasonPicker.astro'
 import { allLocales, themeConfig } from '@/config'
 import { friends } from '@/data/friends'
 import { projects as fallbackProjects } from '@/data/projects'
@@ -11,7 +12,6 @@ import { getChantGeometry } from '@/utils/chant'
 import { getPinnedPosts, getPosts } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 import { getPinnedRepos, getPublicRepos } from '@/utils/github'
-import { getSolarTerm } from '@/utils/solarterm'
 import { getWritingStats } from '@/utils/stats'
 
 export async function getStaticPaths() {
@@ -52,10 +52,6 @@ const homeProjects = repos.length
     }))
   : fallbackProjects.slice(0, projectLimit).map(p => ({ ...p, stars: 0 }))
 const homeFriends = friends.slice(0, 3)
-const today = new Date()
-const solarTerm = getSolarTerm(today)
-const season = ['冬', '冬', '春', '春', '春', '夏', '夏', '夏', '秋', '秋', '秋', '冬'][today.getMonth()]
-const heroMeta = `${solarTerm ?? season} · 建站第 ${writingStats.daysSinceLaunch} 日`
 const formatDate = (date: Date) => date.toISOString().split('T')[0]
 type HomePost = typeof recentPostRows[number]
 const postSlug = (post: HomePost) => post.data.abbrlink || post.id.replace(/\.(md|mdx)$/, '')
@@ -71,7 +67,7 @@ function iconTransitionName(post: HomePost) {
 <Layout>
   <section class="hero" aria-labelledby="home-title">
     <div>
-      <span class="kicker">{heroMeta}</span>
+      <span class="kicker"><SeasonPicker /> · 建站第 {writingStats.daysSinceLaunch} 日</span>
       <h1 id="home-title">
         写技术学习，<br />也写<em>缓慢的思考<svg class="em-stroke" viewBox="0 0 184 14" fill="none" stroke-linecap="round" aria-hidden="true">
           <!-- 闭合回锋主锋（去程/返程控制点纵差写笔腹轻重） -->
@@ -88,7 +84,10 @@ function iconTransitionName(post: HomePost) {
         <div class="meta"><b>Liushenwuzhu-Alpaca</b>USTC · 网络空间安全</div>
       </div>
     </div>
-    <figure class="dial"><Astrolabe /></figure>
+    <figure class="dial">
+      <div class="landscape" aria-hidden="true"></div>
+      <Astrolabe />
+    </figure>
   </section>
 
   <!-- Hero 与正文的 1:1 精密双轨蚀刻分界线（偏心落点呼应右侧星盘轴心） -->
@@ -283,12 +282,24 @@ function iconTransitionName(post: HomePost) {
     letter-spacing: 0.032em;
   }
 
+  /* The valley bleeds past the reading column, but never into featured links. */
+  :global(html:has(.landscape)), :global(body:has(.landscape)) { overflow-x: clip; }
   .hero {
+    isolation: isolate;
+    clip-path: inset(0 -100vw);
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
     gap: 48px;
     align-items: center;
     padding: 58px 0 34px;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 -100vw;
+    z-index: -3;
+    background: var(--paper);
   }
   .hero-rule {
     width: 100%;
@@ -707,13 +718,36 @@ function iconTransitionName(post: HomePost) {
     }
     .hero {
       gap: 32px;
-      padding: 36px 0 32px;
+      padding: 36px 0 54px;
     }
     .dial {
-      max-width: 360px;
+      width: min(75vw, 354px);
+    }
+    .dial::after {
+      content: "";
+      position: absolute;
+      inset: -900px -150vw 94%;
+      pointer-events: none;
+      z-index: -1;
+      background: linear-gradient(to bottom, var(--paper) calc(100% - 58px), transparent);
     }
   }
 
+  @media (min-width: 961px) {
+    .hero > div { max-width: 440px; }
+    .hero h1 { font-size: min(3.65vw, 48px); }
+    .hero .intro { max-width: clamp(300px, 25.9vw, 336px); }
+  }
+  @media (min-width: 961px) and (max-width: 1180px) {
+    .hero .who { margin-top: -10px; }
+    .hero > div { transform: translateY(-30px); }
+    .hero .dial { align-self: end; }
+  }
+  @media (min-width: 961px) and (max-width: 1110px) {
+    .hero .dial { width: calc(100% - 84px); justify-self: end; }
+    .hero > div { max-width: 100%; }
+    .hero h1 { font-size: clamp(28px, calc(10vw - 54px), 40px); }
+  }
   @media (max-width: 760px) {
     .hero h1 {
       font-size: min(2.25rem, 9.5vw);

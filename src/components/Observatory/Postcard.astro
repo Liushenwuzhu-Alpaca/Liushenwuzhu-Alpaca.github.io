@@ -1,0 +1,38 @@
+---
+import { base } from '@/config'
+import butterfly from './butterfly.svg?raw'
+import postcard from './postcard.svg?raw'
+---
+
+<div class="postcard" aria-hidden="true">
+  <Fragment set:html={postcard.replace('/avatar.jpg', `${base}/avatar.jpg`)} />
+  <Fragment set:html={butterfly} />
+</div>
+
+<style>
+  .postcard { position: relative; pointer-events: none; }
+  .postcard :global(.letter) {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    color: var(--line);
+  }
+  .postcard :global(.wing) {
+    position: absolute;
+    width: 26%;
+    bottom: 3%;
+    left: 44%;
+    color: #976225;
+    transform: rotate(15deg);
+  }
+  :global(.dark) .postcard :global(.wing) { color: #f3c57c; }
+  :global(.dark) .postcard :global(.sun),
+  :global(html:not(.dark)) .postcard :global(.moon) { display: none; }
+  :global(html:not(.dark)) .postcard :global(#sky stop:first-child) { stop-color: #416891; }
+  :global(html:not(.dark)) .postcard :global(#sky stop:nth-child(2)) { stop-color: #a4cdd1; }
+  :global(html:not(.dark)) .postcard :global(#sky stop:nth-child(3)) { stop-color: #ffe8b5; }
+  :global(html:not(.dark)) .postcard :global(#dawn stop:first-child) { stop-color: #fffde6; }
+  @media (max-width: 810px) {
+    .postcard { width: min(82%, 294px); margin: 0 auto 30px; }
+  }
+</style>

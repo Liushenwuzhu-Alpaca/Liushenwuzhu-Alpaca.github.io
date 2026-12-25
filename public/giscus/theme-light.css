@@ -216,3 +216,25 @@ main .gsc-comment-box-tabs .color-text-primary {
 main .gsc-comment-box-preview {
   border-bottom-width: 1px;
 }
+
+/* Keep a single writing surface instead of nesting two frames. */
+main .gsc-comment-box,
+main .gsc-comment-box-tabs {
+  background: transparent;
+  border-color: transparent;
+}
+
+main .gsc-comment-box .gsc-comment-box-write {
+  border: 1px solid var(--hairline);
+  background: var(--color-canvas-subtle);
+}
+
+main .gsc-comment-box-write:focus-within {
+  border-color: var(--optic);
+}
+
+main .gsc-comment-box-write :is(textarea, .gsc-comment-box-textarea-wrapper, .gsc-comment-box-textarea-extras) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}

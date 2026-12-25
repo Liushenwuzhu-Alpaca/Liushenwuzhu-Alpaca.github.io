@@ -1,6 +1,8 @@
 ---
 import DialogHead from '@/components/DialogHead.astro'
 import { base } from '@/config'
+import pin from './Observatory/pin.svg?raw'
+import wings from './Observatory/wings.svg?raw'
 
 const plates = [
   { mode: 'dark', name: 'night', label: '夜' },
@@ -30,12 +32,61 @@ const plates = [
       ))}
     </div>
     <p aria-label="愿四周归于寂静，在夜色里专注而安然地仰望星辰之梦">lLYNkAkE Ameryu_lyuma ess olo/.</p>
+    <button class="pin" type="button" aria-label="翻看蝶针背面" set:html={pin}></button>
+    <section class="verso" hidden>
+      <Fragment set:html={wings} />
+      <button type="button">← 回到昼夜双画</button>
+    </section>
   </div>
 </dialog>
 
 <script>
 const observatory = document.querySelector<HTMLDialogElement>('#observatory-modal')!
-document.addEventListener('open-observatory-modal', () => observatory.showModal())
+const album = observatory.querySelector('.album')!
+const brooch = observatory.querySelector<HTMLButtonElement>('.pin')!
+const verso = observatory.querySelector<HTMLElement>('.verso')!
+const back = verso.querySelector('button')!
+const key = 'meryu.wings.v1'
+
+// Only seeing a plate in the open album counts, not changing the site theme elsewhere.
+function rememberPlate() {
+  if (!observatory.open)
+    return
+  const side = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+  album.classList.add(`seen-${side}`)
+  try {
+    const previous = localStorage.getItem(key)
+    for (const name of ['dark', 'light']) {
+      if (previous === name || previous === 'both')
+        album.classList.add(`seen-${name}`)
+    }
+    localStorage.setItem(key, album.matches('.seen-dark.seen-light') ? 'both' : side)
+  }
+  catch {
+    // The persistent dialog retains the wings during navigation without storage.
+  }
+}
+
+function showAlbum() {
+  verso.hidden = true
+  observatory.showModal()
+  rememberPlate()
+}
+
+document.addEventListener('open-observatory-modal', showAlbum)
+document.addEventListener('click', (event) => {
+  if (event.target instanceof Element && event.target.closest('.endpiece-trigger'))
+    showAlbum()
+})
+document.addEventListener('theme-changed', rememberPlate)
+brooch.addEventListener('click', () => {
+  verso.hidden = false
+  back.focus()
+})
+back.addEventListener('click', () => {
+  verso.hidden = true
+  brooch.focus()
+})
 document.addEventListener('astro:before-preparation', () => observatory.close())
 observatory.addEventListener('click', (event) => {
   if (event.target === observatory)
@@ -108,6 +159,37 @@ observatory.addEventListener('click', (event) => {
     font: 1.16rem/1.4 "Hymmnos", var(--serif);
     color: var(--glyph);
     letter-spacing: 0.09em;
+  }
+  .album:has(.verso:not([hidden])) :is(.plates, p, .pin),
+  .album:not(.seen-dark) :global(.night),
+  .album:not(.seen-light) :global(.day),
+  .album:not(.seen-light.seen-dark) :global(.joint) { display: none; }
+  .pin, .verso button {
+    background: none;
+    color: var(--line);
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+  .pin {
+    display: block;
+    margin: 6px auto 0;
+    color: var(--line-warm);
+    width: 78px;
+    padding: 4px;
+  }
+  .pin:is(:hover, :focus-visible), .verso :global(.night) { color: var(--optic); }
+  .pin :global(svg) { display: block; stroke-width: 3; }
+  .seen-dark .pin :global(.left) { color: var(--optic); fill: currentColor; fill-opacity: .32; }
+  .seen-light .pin :global(.right) { fill: currentColor; fill-opacity: .44; }
+  .album :global(.joint) { color: var(--line); }
+  .verso { text-align: center; padding: 20px 0; }
+  .verso :global(svg) {
+    display: block;
+    width: min(100%, 440px);
+    margin: 12px auto;
+    color: var(--line-warm);
+    background: radial-gradient(ellipse, #749abb25, transparent 70%);
   }
   @media (max-width: 480px) {
     p { letter-spacing: 0.03em; }

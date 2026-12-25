@@ -41,6 +41,7 @@ const giscusConfig = {
 <div
   id="giscus"
   class="giscus"
+  data-base={base}
   data-config={JSON.stringify(giscusConfig)}
 />
 
@@ -50,10 +51,14 @@ let giscusContainer: HTMLElement | null = null
 
 function getThemeUrl() {
   const isDark = document.documentElement.classList.contains('dark')
-  const origin = window.location.origin
+  // The remote widget cannot reliably load styles from a loopback address.
+  const { hostname, origin } = window.location
+  if (['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
+    return isDark ? 'dark_dimmed' : 'light'
+  }
   return isDark
-    ? `${origin}/giscus/theme-dark.css`
-    : `${origin}/giscus/theme-light.css`
+    ? `${origin}${giscusContainer?.dataset.base ?? ''}/giscus/theme-dark.css`
+    : `${origin}${giscusContainer?.dataset.base ?? ''}/giscus/theme-light.css`
 }
 
 function updateGiscusTheme() {

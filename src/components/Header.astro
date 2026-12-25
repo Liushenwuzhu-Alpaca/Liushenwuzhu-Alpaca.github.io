@@ -67,13 +67,12 @@ function isActive(href: string) {
 </header>
 
 <style>
-  /* 单行页头：吸顶 + 半透明毛玻璃 */
+  /* 吸顶时以纸面底色隔开正文，避免滚动时持续采样背景 */
   .top {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: color-mix(in srgb, var(--paper) 82%, transparent);
-    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--paper) 96%, transparent);
     border-bottom: 0;
   }
 

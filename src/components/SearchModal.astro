@@ -219,6 +219,27 @@ function openSearch() {
   void initUI()
 }
 
+// 使用真实链接焦点，让 Enter、修饰键和读屏保留原生行为。
+dialog.addEventListener('keydown', (event) => {
+  if (event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+    return
+  }
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+    return
+  }
+  const links = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('a.pagefind-ui__result-link[href]'))
+    .filter(link => link.getClientRects().length > 0)
+  const items: HTMLElement[] = [input, ...links]
+  const current = items.findIndex(item => item === event.target)
+  if (!links.length || current < 0) {
+    return
+  }
+  event.preventDefault()
+  const next = items[(current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]
+  next.focus({ preventScroll: true })
+  next.scrollIntoView({ block: 'nearest' })
+})
+
 function closeSearch() {
   if (dialog.open) {
     dialog.close()
@@ -428,6 +449,7 @@ document.addEventListener('astro:before-preparation', closeSearch)
     transition: background 260ms ease;
   }
 
+  #search-modal .pagefind-ui__result:focus-within,
   #search-modal .pagefind-ui__result:hover {
     background: var(--wash-row);
   }
@@ -517,6 +539,13 @@ document.addEventListener('astro:before-preparation', closeSearch)
   @media (prefers-reduced-motion: reduce) {
     .search-modal[open] {
       animation: none;
+    }
+  }
+
+  @media (max-width: 760px) and (max-height: 540px) {
+    dialog.search-modal {
+      margin-top: 8px;
+      max-height: calc(100dvh - 16px);
     }
   }
 

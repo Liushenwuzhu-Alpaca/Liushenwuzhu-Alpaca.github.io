@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="-180 -110 360 200" fill="none" stroke="currentColor">
+<defs>
+<radialGradient id="pearl">
+<stop stop-color="var(--optic)"/>
+<stop offset="1" stop-color="var(--optic)" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="silk" x2=".4" y2="1">
+<stop stop-color="currentColor" stop-opacity=".55"/>
+<stop offset=".5" stop-color="var(--optic)" stop-opacity=".09"/>
+<stop offset="1" stop-color="currentColor" stop-opacity=".45"/>
+</linearGradient>
+</defs>
+<g transform="rotate(-6)">
+<path d="M0 0Q-48-72-152-87C-142-57-150-18-104-9Q-82-2-55 0C-108 4-85 30-74 39Q-66 44-80 67Q-53 50-42 54Q-20 59 0 0Z" fill="url(#silk)" stroke-width="1.6"/>
+<path d="M0 0Q-90-8-152-87Q-65-58 0 0Q-106-66-145-74M-55 0Q-79-11-104-9M-81-32L-84-50M-107-49L-105-60M-2 0Q-60 0-74 39M-42 54Q-56 34-2 0L-64 50M-53-20Q-122-24-133-41"/>
+<g transform="scale(-1 1)">
+<path d="M0 0Q-48-72-152-87C-142-57-150-18-104-9Q-82-2-55 0C-108 4-85 30-74 39Q-66 44-80 67Q-53 50-42 54Q-20 59 0 0Z" fill="url(#silk)" stroke-width="1.6"/>
+<path d="M0 0Q-90-8-152-87Q-65-58 0 0Q-106-66-145-74M-55 0Q-79-11-104-9M-81-32L-84-50M-107-49L-105-60M-2 0Q-60 0-74 39M-42 54Q-56 34-2 0L-64 50M-53-20Q-122-24-133-41"/>
+</g>
+<path d="M-133-65Q-70-1-4-5M4-5Q87-6 131-61" stroke-width=".7" stroke-dasharray="1 3"/>
+<g class="night">
+<path d="M-116-57a10 10 0 1 0 14 13Q-115-43-116-57" fill="currentColor" stroke="none"/>
+<path d="M-103-43L-73-23L-41-27L-20-6L-40 19L-65 26" stroke-dasharray="2 3"/>
+<path transform="translate(-73 -23) scale(0.65)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+<path transform="translate(-41 -27) scale(0.4)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+<path transform="translate(-20 -6) scale(1)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+<path transform="translate(-40 19) scale(0.5)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+<path transform="translate(-65 26) scale(1)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+</g>
+<g class="day">
+<g transform="translate(111 -50)">
+<circle r="6" fill="currentColor"/>
+<path transform="rotate(0)" d="M0-9v-6"/>
+<path transform="rotate(30)" d="M0-9v-2"/>
+<path transform="rotate(60)" d="M0-9v-2"/>
+<path transform="rotate(90)" d="M0-9v-6"/>
+<path transform="rotate(120)" d="M0-9v-2"/>
+<path transform="rotate(150)" d="M0-9v-2"/>
+<path transform="rotate(180)" d="M0-9v-6"/>
+<path transform="rotate(210)" d="M0-9v-2"/>
+<path transform="rotate(240)" d="M0-9v-2"/>
+<path transform="rotate(270)" d="M0-9v-6"/>
+<path transform="rotate(300)" d="M0-9v-2"/>
+<path transform="rotate(330)" d="M0-9v-2"/>
+</g>
+<path d="M106-44L83-35L60-14L28-11L46 16L55 38" stroke-dasharray="2 3"/>
+<path transform="translate(83 -35) scale(0.4)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+<path transform="translate(60 -14) scale(1)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+<path transform="translate(28 -11) scale(0.65)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+<path transform="translate(46 16) scale(0.5)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+<path transform="translate(55 38) scale(0.85)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+</g>
+<path d="M0 29Q-9-32 0-23Q9-32 0 29M0-20Q4-40 23-45M0-20Q-4-40-23-45"/>
+<g class="joint">
+<path d="M-20-6Q6-4 28-11" stroke-width=".65"/>
+<circle cy="-6" r="11" fill="url(#pearl)" stroke="none"/>
+<path transform="translate(0 -6) scale(1.25)" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="currentColor" stroke="none"/>
+</g>
+</g>
+</svg>

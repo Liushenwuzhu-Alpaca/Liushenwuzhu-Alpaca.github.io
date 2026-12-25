@@ -85,7 +85,9 @@ const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const tocHeadings = post.data.toc ? headings.filter(heading => heading.depth >= 2 && heading.depth <= 4) : []
 const { prev, next } = await getAdjacentPosts(slug, currentLang)
-const relatedPosts = await getRelatedPosts(slug, currentLang)
+const relatedPosts = (await getRelatedPosts(slug, currentLang)).filter(
+  item => item.id !== prev?.id && item.id !== next?.id,
+)
 const stage = getGrowthStage(post.data)
 // glob 的 filePath 是含扩展名的项目相对路径，不能用路由 slug 反推。
 const revisionCount = post.filePath ? getRevisionCount(post.filePath) : null
@@ -186,18 +188,6 @@ const { minutes } = remarkPluginFrontmatter
     </div>
   </article>
 
-  <script>
-    function openObservatory() {
-      document.dispatchEvent(new Event('open-observatory-modal'))
-    }
-
-    document.addEventListener('astro:page-load', () => {
-      document.querySelector('.endpiece-trigger')?.addEventListener('click', openObservatory)
-    })
-    document.addEventListener('astro:before-swap', () => {
-      document.querySelector('.endpiece-trigger')?.removeEventListener('click', openObservatory)
-    })
-  </script>
 
   <style>
     .post {

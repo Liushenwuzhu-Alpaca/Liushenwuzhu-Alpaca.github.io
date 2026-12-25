@@ -1,0 +1,208 @@
+.dome-scene {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: -1;
+  --sky: #657db2;
+  --haze: #9bc5e4;
+  --rise: #fff0bd;
+  --glow: #fff;
+  --ice: #fff;
+  --rock: #91a5bd;
+  --blue: #62739a;
+  --deep: #445274;
+  --room: #f4f8fc;
+  --edge: #98b0c9;
+  --brass: #ad7a34;
+  --shine: #fff7ce;
+  --light: #effffc;
+  --light2: #7ab8ee;
+  --glass: #e2eef5;
+}
+.dark .dome-scene {
+  --sky: #09102a;
+  --haze: #635785;
+  --rise: #ffae7a;
+  --glow: #ffedad;
+  --ice: #f6cbba;
+  --rock: #62547c;
+  --blue: #29335b;
+  --deep: #101932;
+  --room: #0a1120;
+  --edge: #374764;
+  --brass: #be9552;
+  --shine: #ffe7ab;
+  --light: #a0ffeb;
+  --light2: #7d91ff;
+  --glass: #11192d;
+}
+.dome-scene.spring {
+  --sky: #69a5cc;
+  --haze: #9eddd5;
+  --rise: #fff6b5;
+  --rock: #7aabac;
+  --blue: #407773;
+  --deep: #244359;
+  --tree: #ffc0c8;
+  --tip: #fff8eb;
+  --glow: #fff8da;
+  --light: #aaf7dd;
+}
+.dark .dome-scene.spring {
+  --sky: #112444;
+  --haze: #40808e;
+  --rise: #f4beb8;
+  --rock: #446780;
+  --blue: #244a62;
+  --deep: #142e40;
+  --tree: #ed8cb7;
+  --tip: #ffe7df;
+  --glow: #ffe8c4;
+  --light: #93ffce;
+}
+.dome-scene.summer {
+  --sky: #2372b4;
+  --haze: #65c5ea;
+  --rise: #fff6bd;
+  --rock: #549cb7;
+  --blue: #148679;
+  --deep: #164957;
+  --tree: #38916a;
+  --tip: #eaffbc;
+  --glow: #ffffe4;
+  --light: #74fff0;
+}
+.dark .dome-scene.summer {
+  --sky: #070e36;
+  --haze: #35498f;
+  --rise: #50c2c7;
+  --rock: #315078;
+  --blue: #143956;
+  --deep: #0b2338;
+  --tree: #155053;
+  --tip: #fbf291;
+  --glow: #fffbbd;
+  --light: #86ffe4;
+}
+.dark .dome-scene .daycloud {
+  opacity: 0.13;
+}
+html:not(.dark) .dome-scene .milky {
+  opacity: 0.15;
+}
+html:not(.dark) .dome-scene .flies {
+  opacity: 0.13;
+}
+.dome-scene.autumn {
+  --sky: #637eb9;
+  --haze: #f6ba89;
+  --rise: #ffc168;
+  --rock: #976378;
+  --blue: #855040;
+  --deep: #432940;
+  --tree: #b44921;
+  --tip: #ffb53e;
+  --glow: #fff2ab;
+  --light: #ffd597;
+}
+.dark .dome-scene.autumn {
+  --sky: #181539;
+  --haze: #9b4767;
+  --rise: #ff854e;
+  --rock: #613456;
+  --blue: #552749;
+  --deep: #281631;
+  --tree: #97352a;
+  --tip: #ffb844;
+  --glow: #ffd378;
+  --light: #f59d88;
+}
+@media (max-width: 960px) {
+  .dome-scene .flight {
+    transform: translate(185px, 17px) scale(0.8);
+  }
+}
+.dome-scene.winter {
+  --mist: #e8f4ff;
+  --snow: #fff;
+  --sky: #627dac;
+  --rock: #a7bbd1;
+  --deep: #496385;
+}
+.dark .dome-scene.winter {
+  --mist: #a8bee6;
+  --sky: #142444;
+  --ice: #e1e9ff;
+  --rock: #626e96;
+  --deep: #1b2b46;
+}
+.dome-scene.winter .overhead:first-of-type {
+  opacity: 0.34;
+}
+/* Between the valley and the interior, in the same 456-unit coordinate
+   system. Each transparent tile repeats vertically; only transforms animate. */
+.snow-window {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: calc(-321 / 456 * 100%);
+  top: calc(-108 / 456 * 100%);
+  width: calc(1100 / 456 * 100%);
+  height: calc(550 / 456 * 100%);
+  overflow: hidden;
+}
+.fall {
+  position: absolute;
+  inset: 0 0 -100%;
+  background-size: 100% 50%;
+  background-repeat: repeat-y;
+}
+.fall:nth-child(1) {
+  background-image: url("./snow-26.png");
+  --pace: 26s;
+}
+.fall:nth-child(2) {
+  background-image: url("./snow-17.png");
+  --pace: 17s;
+}
+.fall:nth-child(3) {
+  background-image: url("./snow-14.png");
+  --pace: 14s;
+}
+@keyframes flurry {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  50% {
+    transform: translate3d(-4%, -25%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .snow-window .fall {
+    animation: flurry var(--pace) linear infinite;
+  }
+}
+@media (max-width: 960px) {
+  .dome-scene .overhead {
+    display: none;
+  }
+  .dome-scene .overhead:first-of-type {
+    display: block;
+    opacity: 0.5;
+  }
+}
+@media (forced-colors: active) {
+  .snow-window,
+  .dome-scene {
+    display: none;
+  }
+}
+html .hero .landscape[data-paused] .fall {
+  animation-play-state: paused;
+}

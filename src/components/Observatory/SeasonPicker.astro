@@ -1,0 +1,95 @@
+---
+import { getSolarTerm, seasonAt } from '@/utils/solarterm'
+import './scene.css'
+
+const today = new Date()
+const labels = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' }
+---
+
+<label class="season-picker">
+  <span aria-hidden="true">{getSolarTerm(today) ?? labels[seasonAt(today)]}</span>
+  <select aria-label="预览观测台四季" disabled>
+    <option value="auto">随节气</option>
+    {Object.entries(labels).map(([key, text]) => <option value={key}>{text}</option>)}
+  </select>
+</label>
+
+<script>
+import { getSolarTerm, seasonAt } from '@/utils/solarterm'
+
+// Each local illustration is a separate chunk; previewing a season never replaces the dial.
+const scenes = {
+  spring: () => import('./spring.svg?raw'),
+  summer: () => import('./summer.svg?raw'),
+  autumn: () => import('./autumn.svg?raw'),
+  winter: async () => {
+    const [valley, interior] = await Promise.all([import('./winter.svg?raw'), import('./interior.svg?raw')])
+    const snow = '<div class="snow-window"><i class="fall"></i><i class="fall"></i><i class="fall"></i></div>'
+    return { default: valley.default + snow + interior.default }
+  },
+}
+
+function mountSeasons() {
+  const scene = document.querySelector<HTMLElement>('.landscape')
+  const picker = document.querySelector<HTMLSelectElement>('.season-picker select')
+  const label = document.querySelector('.season-picker span')
+  if (!scene || !picker || !label)
+    return
+
+  let request = 0
+  let midnight: number
+  const renderSeason = async () => {
+    const date = new Date()
+    const manual = picker.value !== 'auto'
+    const season = manual ? picker.value as keyof typeof scenes : seasonAt(date)
+    const name = picker.querySelector(`option[value="${season}"]`)!.textContent
+    label.textContent = manual ? name : getSolarTerm(date) ?? name
+    const id = ++request
+    try {
+      const svg = await scenes[season]()
+      if (id === request && scene.isConnected)
+        scene.innerHTML = svg.default
+    }
+    catch {
+      if (id === request)
+        scene.replaceChildren()
+    }
+  }
+  function updateDay() {
+    const now = new Date()
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+    midnight = window.setTimeout(updateDay, next.getTime() - now.getTime())
+    void renderSeason()
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    scene.toggleAttribute('data-paused', !entry.isIntersecting)
+  })
+  observer.observe(scene.parentElement!)
+  picker.disabled = false
+  picker.addEventListener('change', renderSeason)
+  updateDay()
+  document.addEventListener('astro:before-swap', () => {
+    clearTimeout(midnight)
+    observer.disconnect()
+    picker.removeEventListener('change', renderSeason)
+  }, { once: true })
+}
+document.addEventListener('astro:page-load', mountSeasons)
+</script>
+
+<style>
+  .season-picker {
+    position: relative;
+    text-decoration: underline dotted var(--line-warm);
+    text-underline-offset: 4px;
+  }
+  .season-picker:focus-within { outline: 2px solid var(--optic); outline-offset: 5px; }
+  select {
+    position: absolute;
+    inset: -5px -7px;
+    width: calc(100% + 14px);
+    height: calc(100% + 10px);
+    cursor: pointer;
+    opacity: 0;
+  }
+</style>

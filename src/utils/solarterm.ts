@@ -1,12 +1,12 @@
 /**
  * 24 solar terms (节气) calculation for 2000-2099.
- * Formula: day = floor(Y * 0.2422 + C) - floor((Y-1)/4)
+ * Formula: day = floor(Y * 0.2422 + C) - floor((Y-1)/4) in Jan–Feb, subtract floor(Y/4) after February
  * where Y = year % 100, result is the day-of-month.
  */
 const TERMS: { name: string, month: number, C: number }[] = [
   { name: '小寒', month: 1, C: 6.11 },
   { name: '大寒', month: 1, C: 20.84 },
-  { name: '立春', month: 2, C: 4.6295 },
+  { name: '立春', month: 2, C: 3.87 },
   { name: '雨水', month: 2, C: 19.4599 },
   { name: '惊蛰', month: 3, C: 6.3826 },
   { name: '春分', month: 3, C: 21.4155 },
@@ -36,18 +36,34 @@ const TERMS: { name: string, month: number, C: number }[] = [
  * Formula valid for years 2000-2099.
  */
 export function getSolarTerm(date: Date): string | null {
-  const Y = date.getFullYear() % 100
   const targetMonth = date.getMonth() + 1
   const targetDay = date.getDate()
 
   for (const term of TERMS) {
     if (term.month !== targetMonth)
       continue
-    const day = Math.floor(Y * 0.2422 + term.C) - Math.floor((Y - 1) / 4)
+    const day = termDay(date.getFullYear(), term)
     if (day === targetDay)
       return term.name
-    // Off-by-one correction: allow ±0 tolerance (documented known deviations)
   }
 
   return null
+}
+
+function termDay(year: number, term: typeof TERMS[number]) {
+  const y = year % 100
+  const leapDays = Math.floor((y - (term.month < 3 ? 1 : 0)) / 4)
+  const day = Math.floor(y * 0.2422 + term.C) - leapDays
+  return term.name === '立冬' && year === 2089 ? day + 1 : day
+}
+
+// Like the date labels, use local calendar days, not the instant of the solar term.
+export function seasonAt(date: Date) {
+  const month = date.getMonth() + 1
+  for (const [name, season] of [['立冬', 'winter'], ['立秋', 'autumn'], ['立夏', 'summer'], ['立春', 'spring']] as const) {
+    const term = TERMS.find(item => item.name === name)!
+    if (month > term.month || (month === term.month && date.getDate() >= termDay(date.getFullYear(), term)))
+      return season
+  }
+  return 'winter'
 }
